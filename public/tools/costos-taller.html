@@ -1,0 +1,1585 @@
+<!doctype html><html><head><meta charset=utf8><title>Costos del Taller</title><meta name="robots" content="noindex"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Costos del Taller</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: una columna de trabajo (máx 1080px); resumen arriba de cada pestaña, filas que se expanden como hoja de taller */
+:root {
+  --bg: #F3F5F7;
+  --surface: #FFFFFF;
+  --ink: #16202A;
+  --muted: #5D6B78;
+  --line: #D8DEE4;
+  --soft: #EAEEF2;
+  --accent: #1F6FEB;
+  --accent-ink: #FFFFFF;
+  --ok: #157F4C;
+  --ok-bg: #DDF3E7;
+  --warn: #9A5B00;
+  --warn-bg: #FCEFD6;
+  --bad: #B42318;
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-data: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0F151B; --surface: #172029; --ink: #E6EDF3; --muted: #93A2B1; --line: #2A3743; --soft: #1E2934;
+    --accent: #4C8DF6; --accent-ink: #0B1220; --ok: #4ADE80; --ok-bg: #12321F; --warn: #F5B544; --warn-bg: #3A2A0E; --bad: #F87171;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0F151B; --surface: #172029; --ink: #E6EDF3; --muted: #93A2B1; --line: #2A3743; --soft: #1E2934;
+  --accent: #4C8DF6; --accent-ink: #0B1220; --ok: #4ADE80; --ok-bg: #12321F; --warn: #F5B544; --warn-bg: #3A2A0E; --bad: #F87171;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 14px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px 64px;
+}
+.wrap { max-width: 1080px; margin: 0 auto; display: grid; gap: 20px; }
+h1, h2, h3 { font-family: var(--font-display); margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h1 { font-size: 28px; }
+h2 { font-size: 17px; }
+h3 { font-size: 14px; }
+.num, input[type="number"], .mono { font-family: var(--font-data); font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.small { font-size: 12px; }
+.label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+
+header.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px; }
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--soft); color: var(--muted); }
+.badge.ok { background: var(--ok-bg); color: var(--ok); }
+.badge.warn { background: var(--warn-bg); color: var(--warn); }
+.badge.bad { background: var(--warn-bg); color: var(--bad); }
+
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; gap: 2px; }
+.stat .v { font-family: var(--font-data); font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+@media (max-width: 720px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+
+nav.tabs { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--line); }
+nav.tabs button { border: 0; background: none; padding: 10px 14px; font: 600 14px var(--font-body); color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; cursor: pointer; }
+nav.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+
+.panel { display: grid; gap: 16px; }
+.panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.hint { color: var(--muted); max-width: 70ch; margin: 0; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 6px 12px; font: 600 13px var(--font-body); cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.chip .n { font-family: var(--font-data); font-size: 11px; color: var(--muted); }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.chip[aria-pressed="true"] .n { color: var(--bg); opacity: .7; }
+
+button.btn { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 8px; padding: 8px 14px; font: 600 13px var(--font-body); cursor: pointer; }
+button.btn:hover { background: var(--soft); }
+button.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+button.btn.primary:hover { filter: brightness(1.08); }
+button.btn.link { border: 0; background: none; padding: 6px 0; color: var(--accent); }
+button.btn.danger { color: var(--bad); }
+button.btn.armed, button.icon.armed { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+button.icon { border: 0; background: none; color: var(--muted); width: 32px; height: 32px; border-radius: 6px; cursor: pointer; font-size: 18px; line-height: 1; }
+button.icon:hover { background: var(--soft); color: var(--bad); }
+button.icon.armed { font-size: 11px; width: auto; padding: 0 8px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+input, select, textarea { width: 100%; font: 14px var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+input[type="number"] { font-size: 13px; }
+input[type="color"] { padding: 2px; height: 38px; cursor: pointer; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.field { display: grid; gap: 4px; align-content: start; }
+.field .help { font-size: 12px; color: var(--muted); }
+
+.list { display: grid; gap: 8px; }
+.item { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.item.open { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 12px; }
+.group-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; padding: 6px 2px 0; }
+
+/* Inventario */
+.inv-row { width: 100%; display: grid; grid-template-columns: 28px minmax(0, 1fr) 130px 120px 110px; gap: 12px; align-items: center; padding: 12px 14px; background: none; border: 0; text-align: left; color: inherit; font: inherit; cursor: pointer; border-radius: 12px; }
+.inv-row:hover { background: var(--soft); }
+.inv-row .r { text-align: right; font-family: var(--font-data); font-variant-numeric: tabular-nums; }
+.inv-row .r small { display: block; font-family: var(--font-body); font-size: 11px; color: var(--muted); }
+.swatch { width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--surface) 40%, transparent); }
+.glyph { width: 24px; height: 24px; border-radius: 6px; background: var(--soft); color: var(--muted); display: grid; place-items: center; font: 600 11px var(--font-data); }
+.inv-name { font-weight: 600; overflow-wrap: anywhere; }
+.inv-head { display: grid; grid-template-columns: 28px minmax(0, 1fr) 130px 120px 110px; gap: 12px; padding: 0 14px; }
+.inv-head span:nth-child(n+3) { text-align: right; }
+@media (max-width: 640px) {
+  .inv-row { grid-template-columns: 28px minmax(0, 1fr) auto; }
+  .inv-row .hide-sm, .inv-head { display: none; }
+}
+.form { border-top: 1px solid var(--line); padding: 16px; display: grid; gap: 14px; }
+.fgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.fgrid .span2 { grid-column: span 2; }
+.fgrid .full { grid-column: 1 / -1; }
+@media (max-width: 760px) { .fgrid { grid-template-columns: 1fr 1fr; } .fgrid .span2 { grid-column: 1 / -1; } }
+.calcbar { display: flex; flex-wrap: wrap; gap: 8px 24px; background: var(--soft); border-radius: 10px; padding: 12px 14px; }
+.calcbar div { display: grid; }
+.calcbar .v { font-family: var(--font-data); font-weight: 600; font-size: 15px; }
+.withunit { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: center; }
+.colorpair { display: grid; grid-template-columns: 46px 1fr; gap: 6px; }
+
+/* Máquinas */
+.mac { display: grid; grid-template-columns: 2.2fr 1.3fr 1fr 1fr auto; gap: 10px; align-items: end; padding: 14px; }
+.out { display: grid; gap: 2px; }
+.out .v { font-family: var(--font-data); font-weight: 600; font-size: 15px; }
+@media (max-width: 760px) { .mac { grid-template-columns: 1fr 1fr; } .mac > :first-child { grid-column: 1 / -1; } }
+
+/* Proyectos */
+.row { width: 100%; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 16px; padding: 14px 16px; background: none; border: 0; text-align: left; color: inherit; font: inherit; cursor: pointer; border-radius: 12px; }
+.row:hover { background: var(--soft); }
+.row .name { font-weight: 600; font-size: 15px; }
+.row .figs { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; }
+.row .figs span b { font-family: var(--font-data); font-weight: 600; }
+.editor { border-top: 1px solid var(--line); padding: 16px; display: grid; gap: 18px; }
+.grid4 { display: grid; grid-template-columns: 2fr 1.4fr 1fr 1fr; gap: 10px; }
+@media (max-width: 760px) { .grid4 { grid-template-columns: 1fr 1fr; } }
+.sub { display: grid; gap: 8px; }
+.line { display: grid; grid-template-columns: 1fr 190px 96px 32px; gap: 8px; align-items: center; }
+.line .cost { text-align: right; font-family: var(--font-data); font-weight: 600; }
+.hm { display: grid; grid-template-columns: 1fr auto 1fr auto; gap: 4px; align-items: center; }
+@media (max-width: 560px) {
+  .line { grid-template-columns: 1fr 32px; }
+  .line > :not(button) { grid-column: 1 / 2; }
+  .line .cost { text-align: left; }
+  .line > button.icon { grid-row: 1; grid-column: 2; }
+}
+/* Respaldo */
+.bk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 760px) { .bk-grid { grid-template-columns: 1fr; } }
+.bk-grid textarea { font: 12px var(--font-data); min-height: 120px; resize: vertical; }
+.bk-col { display: grid; gap: 8px; align-content: start; }
+/* Asistente */
+body.no-ai .ai-only { display: none !important; }
+.assist { background: var(--surface); border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line)); border-radius: 14px; padding: 14px 16px; display: grid; gap: 10px; }
+.assist-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.assist-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: stretch; }
+.assist-row textarea { resize: vertical; min-height: 46px; }
+@media (max-width: 640px) { .assist-row { grid-template-columns: 1fr 1fr; } .assist-row textarea { grid-column: 1 / -1; grid-row: 1; } }
+.mic { display: none; }
+body.has-mic .mic { display: inline-flex; }
+.passist { display: grid; gap: 8px; background: color-mix(in srgb, var(--accent) 7%, var(--surface)); border: 1px dashed color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: 10px; padding: 12px; }
+.mic { align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--soft); color: var(--ink); border-radius: 10px; padding: 0 16px; font: 600 14px var(--font-body); cursor: pointer; min-height: 44px; }
+.mic-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--muted); }
+.mic.on { background: var(--bad); border-color: var(--bad); color: var(--surface); }
+.mic.on .mic-dot { background: var(--surface); }
+@media (prefers-reduced-motion: no-preference) { .mic.on .mic-dot { animation: pulse 1.1s ease-in-out infinite; } }
+@keyframes pulse { 50% { transform: scale(0.6); opacity: .6; } }
+.preview { display: grid; gap: 10px; background: var(--soft); border-radius: 10px; padding: 12px 14px; }
+.preview ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.ok-text { color: var(--ok); }
+/* Cotizar */
+.pricing { display: grid; gap: 12px; border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+.calcbar .big { font-size: 19px; color: var(--accent); }
+.line.refline { grid-template-columns: 1fr 1.4fr 96px 32px; }
+@media (max-width: 560px) { .line.refline { grid-template-columns: 1fr 32px; } }
+.compare { display: grid; gap: 12px; padding-top: 6px; }
+.cmp-stats { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 13px; color: var(--muted); }
+.cmp-stats b { color: var(--ink); font-family: var(--font-data); }
+.cmp-bar { position: relative; height: 44px; margin: 0 6px; border-bottom: 2px solid var(--line); }
+.cmp-range { position: absolute; bottom: -2px; height: 10px; background: color-mix(in srgb, var(--ok) 30%, transparent); border-radius: 3px; }
+.cmp-dot { position: absolute; bottom: 0; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--ok); }
+.cmp-mark { position: absolute; bottom: -2px; width: 2px; height: 30px; margin-left: -1px; background: var(--muted); }
+.cmp-mark.sug { background: var(--accent); height: 40px; }
+.cmp-mark i { position: absolute; top: -2px; left: 5px; font: normal 600 11px var(--font-body); white-space: nowrap; color: var(--muted); }
+.cmp-mark.sug i { color: var(--accent); top: -6px; }
+.grid5 { display: grid; grid-template-columns: 2fr 1.4fr 1fr 0.7fr 1fr; gap: 10px; }
+@media (max-width: 760px) { .grid5 { grid-template-columns: 1fr 1fr; } .grid5 > :first-child { grid-column: 1 / -1; } }
+.mac2 { display: grid; grid-template-columns: minmax(0, 240px) 1fr; gap: 12px; align-items: end; padding: 0 14px 14px; }
+@media (max-width: 760px) { .mac2 { grid-template-columns: 1fr; } }
+.repairs { border-top: 1px solid var(--line); padding: 10px 14px 14px; display: grid; gap: 8px; }
+.line.labor { grid-template-columns: 1fr 120px 180px 104px 90px 32px; }
+@media (max-width: 560px) { .line.labor { grid-template-columns: 1fr 32px; } }
+.step { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.step-head { display: grid; grid-template-columns: auto minmax(0, 1fr) 220px 32px; gap: 10px; align-items: center; padding: 10px 12px; background: var(--soft); }
+.step-tag { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; padding: 3px 8px; border-radius: 6px; background: var(--surface); color: var(--ink); border-left: 3px solid var(--accent); white-space: nowrap; }
+.step-tag.uv { border-left-color: #8B5CF6; }
+.step-tag.laser { border-left-color: #E8590C; }
+.step-body { padding: 12px; display: grid; gap: 8px; }
+.step-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; font-family: var(--font-data); }
+button.btn.small-btn { padding: 6px 12px; font-size: 12px; border-style: dashed; color: var(--accent); }
+@media (max-width: 640px) {
+  .step-head { grid-template-columns: minmax(0, 1fr) 32px; }
+  .step-head .step-tag { grid-column: 1; }
+  .step-head > select, .step-head > .hm { grid-column: 1 / -1; }
+  .step-head > button.icon { grid-row: 1; grid-column: 2; }
+}
+.summary { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; background: var(--soft); border-radius: 10px; padding: 14px; }
+.summary .v { font-family: var(--font-data); font-weight: 600; font-size: 15px; }
+.summary .big { font-size: 18px; }
+@media (max-width: 760px) { .summary { grid-template-columns: repeat(3, 1fr); } }
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+.neg { color: var(--bad); }
+.stockline { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+.tablewrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; padding: 6px 8px; }
+td { padding: 8px; border-top: 1px solid var(--line); }
+td.r, th.r { text-align: right; }
+td.r { font-family: var(--font-data); }
+.empty { padding: 28px; text-align: center; color: var(--muted); }
+.formula { font-family: var(--font-data); font-size: 12px; background: var(--soft); padding: 8px 10px; border-radius: 8px; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) { .item { transition: border-color .15s; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="label">JTP · admin</div>
+      <h1>Costos del Taller</h1>
+      <p class="hint">Inventario, tiempo de máquina, electricidad y ganancia por proyecto, en dólares canadienses. Cada cambio se guarda en la base de datos de tu sitio, así lo ves desde cualquier computadora o celular.</p>
+    </div>
+    <div class="actions">
+      <button class="btn" data-act="backup-toggle" id="backup-btn">Respaldo</button>
+      <button class="btn danger" data-act="reset">Restablecer datos de ejemplo</button>
+    </div>
+  </header>
+
+  <section id="backup" class="card" hidden aria-label="Respaldo de datos"></section>
+
+  <section class="assist ai-only" aria-label="Asistente por voz">
+    <div class="assist-head">
+      <h2>Dile qué registrar</h2>
+      <span class="small muted">Habla o escribe como si le contaras a alguien. Revisas antes de que se guarde.</span>
+    </div>
+    <div class="assist-row">
+      <button class="mic" id="mic-btn" data-act="mic" aria-pressed="false"><span class="mic-dot"></span><span id="mic-label">Dictar</span></button>
+      <textarea id="cmd" rows="2" placeholder="Ej.: Nuevo proyecto, 12 coasters para Ana por 60 dólares. UV 45 minutos con 12 coasters y 4 ml de tinta. Lijar 2 minutos por pieza."></textarea>
+      <button class="btn primary" data-act="cmd-go" id="cmd-go">Interpretar</button>
+    </div>
+    <div id="cmd-status" class="small muted" aria-live="polite"></div>
+    <div id="cmd-preview"></div>
+  </section>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="inventory">Inventario</button>
+    <button role="tab" data-tab="projects">Proyectos vendidos</button>
+    <button role="tab" data-tab="quotes">Cotizar precios</button>
+    <button role="tab" data-tab="machines">Máquinas y tarifas</button>
+  </nav>
+
+  <main id="view"></main>
+</div>
+
+<script>
+(() => {
+  const KEY = "jtp-costos-v2";
+  const OLD_KEY = "jtp-costos-v1";
+
+  const CATS = {
+    filamento: { label: "Filamentos", one: "filamento", unit: "g", glyph: "" },
+    blank: { label: "Blanks", one: "blank", unit: "pieza", glyph: "BL" },
+    madera: { label: "Madera", one: "madera", unit: "hoja", glyph: "MD" },
+    tinta: { label: "Tinta UV", one: "tinta", unit: "ml", glyph: "UV" },
+    otro: { label: "Otros", one: "otro", unit: "unidad", glyph: "··" },
+  };
+  const FIL_TYPES = ["PLA", "PLA Matte", "PLA Silk", "PLA+", "PETG", "TPU", "ABS", "ASA", "Otro"];
+  const UNITS = ["g", "kg", "ml", "pieza", "hoja", "unidad", "m"];
+  const MACHINE_KINDS = { "3d": "Impresión 3D", uv: "Impresión UV", laser: "Corte láser" };
+
+  const blankItem = (cat) => ({
+    id: uid(), cat, name: "", type: cat === "filamento" ? "PLA" : "", color: "", hex: "#9AA4AE", brand: "", size: "", thickness: "",
+    unit: CATS[cat].unit, packQty: cat === "filamento" ? 1000 : 1, packPrice: 0, stock: cat === "filamento" ? 1000 : 1, lowAt: cat === "filamento" ? 200 : 0, notes: "",
+  });
+  const mk = (cat, o) => ({ ...blankItem(cat), ...o });
+
+  const sample = () => ({
+    kwhRate: 0.2,
+    laborRate: 30,
+    designRate: 45,
+    items: [
+      mk("filamento", { id: "pla-negro", type: "PLA", color: "Negro", hex: "#1B1B1B", brand: "Bundle 4 colores", packPrice: 17.75, stock: 1000, notes: "EJEMPLO de color: bundle de $71 ÷ 4 rollos" }),
+      mk("filamento", { id: "pla-blanco", type: "PLA", color: "Blanco", hex: "#F4F4F2", brand: "Bundle 4 colores", packPrice: 17.75, stock: 650, notes: "EJEMPLO de color" }),
+      mk("filamento", { id: "pla-rojo", type: "PLA", color: "Rojo", hex: "#C8102E", brand: "Bundle 4 colores", packPrice: 17.75, stock: 1000, notes: "EJEMPLO de color" }),
+      mk("filamento", { id: "pla-azul", type: "PLA", color: "Azul", hex: "#1D4ED8", brand: "Bundle 4 colores", packPrice: 17.75, stock: 150, notes: "EJEMPLO de color" }),
+      mk("filamento", { id: "pla-gris", type: "PLA", color: "Gris", hex: "#8A8F96", brand: "Rollo suelto", packPrice: 23, stock: 1000, notes: "Normalmente entre $21 y $25" }),
+      mk("filamento", { id: "petg-transp", type: "PETG", color: "Transparente", hex: "#D6E6EE", brand: "", packPrice: 25, stock: 1000, notes: "EJEMPLO: pon tu precio real de PETG" }),
+      mk("blank", { id: "coasters", name: "Coaster de madera redondo", size: "4 in", unit: "pieza", packQty: 20, packPrice: 30, stock: 14, lowAt: 6, notes: "EJEMPLO: paquete de 20 por $30" }),
+      mk("blank", { id: "llaveros-acr", name: "Llavero acrílico en blanco", size: "2 in", unit: "pieza", packQty: 50, packPrice: 22, stock: 50, lowAt: 10, notes: "EJEMPLO" }),
+      mk("madera", { id: "basswood3", type: "Basswood", thickness: "3", size: "12 × 12 in", unit: "hoja", packQty: 10, packPrice: 38, stock: 7, lowAt: 2, notes: "EJEMPLO: paquete de 10 hojas" }),
+      mk("tinta", { id: "uv-bundle", name: "Cartuchos UV xTool Omni (bundle)", unit: "ml", packQty: 0, packPrice: 140, stock: 0, notes: "Escribe los ml totales del bundle para calcular el costo por ml" }),
+    ],
+    machines: [
+      { id: "p1s", name: "Bambu Lab P1S", kind: "3d", watts: 120, price: 989, lifeHours: 5000, repairs: [] },
+      { id: "omni", name: "xTool Omni Printer + accesorios", kind: "uv", watts: 200, price: 5600, lifeHours: 3000, repairs: [] },
+      { id: "falcon2", name: "Creality Falcon 2", kind: "laser", watts: 150, price: 1350, lifeHours: 3000, repairs: [] },
+    ],
+    projects: [
+      { id: "ej1", name: "Ejemplo · 6 coasters de madera con UV", client: "Cliente de prueba", date: isoOffset(-3), salePrice: 45, pieces: 6, notes: "Proyecto de ejemplo. Bórralo cuando cargues los tuyos.",
+        labor: [{ label: "Ajustar el diseño del cliente", minutes: 30, perPiece: false, kind: "diseno" }, { label: "Lijar y limpiar", minutes: 3, perPiece: true }],
+        materials: [],
+        steps: [
+          { machineId: "omni", minutes: 40, materials: [{ materialId: "coasters", qty: 6 }, { materialId: "uv-bundle", qty: 3 }] },
+          { machineId: "falcon2", minutes: 15, materials: [] },
+        ],
+        extras: [{ label: "Caja y papel", amount: 2.5 }], deducted: null },
+      { id: "ej2", name: "Ejemplo · 10 llaveros PLA con logo UV", client: "Feria local", date: isoOffset(-12), salePrice: 40, pieces: 10, notes: "Impresos en 3D y después decorados con UV.",
+        labor: [{ label: "Quitar soportes y poner argolla", minutes: 2, perPiece: true }],
+        materials: [],
+        steps: [
+          { machineId: "p1s", minutes: 150, materials: [{ materialId: "pla-rojo", qty: 85 }, { materialId: "pla-blanco", qty: 20 }] },
+          { machineId: "omni", minutes: 20, materials: [{ materialId: "uv-bundle", qty: 1.5 }] },
+        ],
+        extras: [{ label: "Argollas", amount: 3 }], deducted: null },
+      { id: "ej3", kind: "cotizacion", name: "Ejemplo · Maceta PLA con nombre en UV", client: "", date: isoOffset(0), salePrice: 0, pieces: 1, marginPct: 50, refs: [],
+        notes: "Maceta de 10 cm impresa en 3D, con el nombre del cliente impreso en UV.",
+        materials: [],
+        steps: [
+          { machineId: "p1s", minutes: 180, materials: [{ materialId: "pla-blanco", qty: 140 }] },
+          { machineId: "omni", minutes: 10, materials: [{ materialId: "uv-bundle", qty: 1 }] },
+        ],
+        labor: [{ label: "Preparar el nombre en el archivo", minutes: 10, perPiece: false, kind: "diseno" }, { label: "Limpiar y empacar", minutes: 5, perPiece: true }],
+        extras: [], deducted: null },
+    ],
+  });
+
+  function isoOffset(days) { const d = new Date(); d.setDate(d.getDate() + days); return d.toISOString().slice(0, 10); }
+  function uid() { return Math.random().toString(36).slice(2, 10); }
+  const today = () => new Date().toISOString().slice(0, 10);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fmt2 = new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD" });
+  const fmt4 = new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD", minimumFractionDigits: 2, maximumFractionDigits: 4 });
+  const fmtN = new Intl.NumberFormat("en-CA", { maximumFractionDigits: 2 });
+  const money = (n) => fmt2.format(n);
+  const money4 = (n) => fmt4.format(n);
+  const qtyFmt = (n) => fmtN.format(n);
+  const pct = (n) => `${(n * 100).toFixed(1)}%`;
+  const hm = (min) => `${Math.floor(min / 60)}h ${Math.round(min % 60)}m`;
+  const num = (v) => { const n = parseFloat(v); return Number.isFinite(n) && n >= 0 ? n : 0; };
+
+  /* ── carga (con migración desde la versión anterior) ── */
+  // Proyectos guardados antes de "procesos": cada tiempo de máquina se vuelve un proceso
+  function normalize(s) {
+    if (s.laborRate === undefined) s.laborRate = 30;
+    if (s.designRate === undefined) s.designRate = 45;
+    // Precios reales que diste (una sola vez, solo si la máquina aún no tiene precio)
+    if (!s.realPricesApplied) {
+      const real = { p1s: 989, omni: 5600, falcon2: 1350 };
+      s.machines.forEach((m) => { if (real[m.id] && !(m.price > 0)) m.price = real[m.id]; });
+      s.realPricesApplied = true;
+    }
+    s.machines.forEach((m) => {
+      if (m.price === undefined) m.price = 0;
+      if (m.lifeHours === undefined) m.lifeHours = m.kind === "3d" ? 5000 : 3000;
+      if (!m.repairs) m.repairs = [];
+    });
+    s.projects.forEach((p) => {
+      if (!p.kind) p.kind = "venta";
+      if (!p.refs) p.refs = [];
+      if (p.marginPct === undefined) p.marginPct = 50;
+      if (!p.pieces) p.pieces = 1;
+      if (!p.labor) p.labor = [];
+      if (!p.steps) p.steps = (p.times || []).map((t) => ({ machineId: t.machineId, minutes: t.minutes, materials: [] }));
+      delete p.times;
+      p.materials = p.materials || [];
+      p.extras = p.extras || [];
+    });
+    return s;
+  }
+  function load() { return normalize(loadRaw()); }
+  function loadRaw() {
+    try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.items) return s; } catch {}
+    try {
+      const old = JSON.parse(localStorage.getItem(OLD_KEY));
+      if (old && old.materials) return fromV1(old);
+    } catch {}
+    return sample();
+  }
+  function fromAny(d) {
+    if (d && Array.isArray(d.items)) return d;
+    if (d && Array.isArray(d.materials)) return fromV1(d);
+    return sample();
+  }
+  function fromV1(old) {
+    try {
+      {
+        const s = sample();
+        s.kwhRate = old.kwhRate ?? s.kwhRate;
+        s.machines = old.machines ?? s.machines;
+        s.items = old.materials.map((m) => {
+          const cat = m.kind === "filamento" ? "filamento" : m.kind === "tinta" ? "tinta" : m.kind === "madera" ? (m.unit === "hoja" ? "madera" : "blank") : "otro";
+          return mk(cat, { id: m.id, name: m.name, color: cat === "filamento" ? m.name : "", unit: m.unit, packQty: m.packQty, packPrice: m.packPrice, stock: m.packQty, notes: m.notes || "" });
+        });
+        s.projects = (old.projects ?? []).map((p) => ({ ...p, deducted: null }));
+        return s;
+      }
+    } catch {}
+    return sample();
+  }
+
+  let state = load();
+  let tab = "inventory", openId = null, openItem = null, invFilter = "todos", invSearch = "", bundleOpen = false;
+  try { tab = sessionStorage.getItem(KEY + ":tab") || "inventory"; } catch {}
+  // Dentro del admin de Lovable: la página padre guarda en la base de datos.
+  const EMBED = window.parent !== window;
+  let cloudReady = false;
+  const toParent = (msg) => { try { window.parent.postMessage(msg, location.origin); } catch {} };
+  const persist = () => {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
+    if (cloudReady) toParent({ type: "jtp-costos:save", data: state });
+  };
+
+  /* ── cálculos ── */
+  const itemById = () => new Map(state.items.map((m) => [m.id, m]));
+  const macById = () => new Map(state.machines.map((m) => [m.id, m]));
+  const unitCost = (m) => (m && m.packQty > 0 ? m.packPrice / m.packQty : 0);
+  const stockValue = (m) => m.stock * unitCost(m);
+  const isLow = (m) => m.lowAt > 0 && m.stock <= m.lowAt;
+  const lineElec = (mac, minutes) => ((mac?.watts ?? 0) / 1000) * (minutes / 60) * state.kwhRate;
+
+  function itemName(m) {
+    if (!m) return "(material eliminado)";
+    if (m.cat === "filamento") return `${m.type || "Filamento"} · ${m.color || "sin color"}`;
+    if (m.cat === "madera") return [m.type || "Madera", m.thickness ? `${m.thickness} mm` : "", m.size].filter(Boolean).join(" · ");
+    return [m.name || `Nuevo ${CATS[m.cat].one}`, m.size].filter(Boolean).join(" · ");
+  }
+  function itemSub(m) {
+    if (m.cat === "filamento") return [m.brand, `${money(m.packPrice)} por rollo de ${qtyFmt(m.packQty)} g`].filter(Boolean).join(" · ");
+    return `${money(m.packPrice)} por ${qtyFmt(m.packQty)} ${m.unit}` + (m.notes ? ` · ${m.notes}` : "");
+  }
+  const stockText = (m) => m.cat === "filamento"
+    ? `${qtyFmt(m.stock)} g`
+    : `${qtyFmt(m.stock)} ${m.unit}`;
+
+  const allMaterials = (p) => [...p.materials, ...p.steps.flatMap((s) => s.materials)];
+  const linesCost = (lines, mats) => lines.reduce((s, x) => s + x.qty * unitCost(mats.get(x.materialId)), 0);
+
+  function breakdown(p) {
+    const mats = itemById(), macs = macById();
+    const all = allMaterials(p);
+    const materialCost = linesCost(all, mats);
+    const kwh = p.steps.reduce((s, t) => s + ((macs.get(t.machineId)?.watts ?? 0) / 1000) * (t.minutes / 60), 0);
+    const elec = kwh * state.kwhRate;
+    const dep = p.steps.reduce((s, t) => s + machineHourly(macs.get(t.machineId)) * (t.minutes / 60), 0);
+    const laborMin = p.labor.reduce((s, l) => s + laborMinutes(p, l), 0);
+    const labor = p.labor.reduce((s, l) => s + laborCost(p, l), 0);
+    const extra = p.extras.reduce((s, e) => s + e.amount, 0);
+    const minutes = p.steps.reduce((s, t) => s + t.minutes, 0);
+    const total = materialCost + elec + dep + labor + extra;
+    const profit = p.salePrice - total;
+    const margin = p.salePrice > 0 ? profit / p.salePrice : 0;
+    const missing = all.some((x) => { const m = mats.get(x.materialId); return x.qty > 0 && (!m || m.packQty <= 0); });
+    const noPrice = p.steps.some((t) => t.minutes > 0 && !(macs.get(t.machineId)?.price > 0));
+    return { materialCost, kwh, elec, dep, laborMin, labor, extra, minutes, total, profit, margin, missing, noPrice };
+  }
+  const newProject = (o = {}) => ({ id: uid(), kind: "venta", name: "Nuevo proyecto", client: "", date: today(), salePrice: 0, pieces: 1, notes: "",
+    materials: [], steps: [], labor: [], extras: [], refs: [], marginPct: 50, deducted: null, ...o });
+  const pricing0 = (p) => { const b = breakdown(p); const cpp = b.total / Math.max(1, p.pieces || 1);
+    return { cpp, sug: cpp / (1 - Math.min(0.95, Math.max(0, (p.marginPct || 0) / 100))) }; };
+  const repairsTotal = (m) => (m?.repairs || []).reduce((s, r) => s + r.amount, 0);
+  // Desgaste por hora = (precio de compra + reparaciones) ÷ horas de vida útil
+  const machineHourly = (m) => (m && m.lifeHours > 0 ? (m.price + repairsTotal(m)) / m.lifeHours : 0);
+  const laborMinutes = (p, l) => l.minutes * (l.perPiece ? Math.max(1, p.pieces || 1) : 1);
+  const laborRateOf = (l) => (l.kind === "diseno" ? state.designRate : state.laborRate);
+  const laborCost = (p, l) => (laborMinutes(p, l) / 60) * laborRateOf(l);
+  // Qué materiales sugerir primero según la máquina
+  const PREFERRED = { "3d": ["filamento"], uv: ["tinta", "blank"], laser: ["madera", "blank"] };
+
+  /* ── vistas ── */
+  function render() {
+    document.querySelectorAll("nav.tabs button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === tab)));
+    const view = document.getElementById("view");
+    view.innerHTML = tab === "inventory" ? viewInventory() : tab === "machines" ? viewMachines() : tab === "quotes" ? viewProjects("cotizacion") : viewProjects("venta");
+    refresh();
+  }
+
+  const opt = (value, label, sel) => `<option value="${esc(value)}"${value === sel ? " selected" : ""}>${esc(label)}</option>`;
+  const del = (act, attrs, label = "Eliminar") => `<button class="icon" data-act="${act}" ${attrs} aria-label="${label}" title="${label}">×</button>`;
+  const fld = (label, inner, cls = "", help = "") => `<label class="field ${cls}"><span class="label">${label}</span>${inner}${help ? `<span class="help">${help}</span>` : ""}</label>`;
+  const inp = (m, f, extra = "") => `<input id="i-${f}-${m.id}" data-i="${m.id}" data-f="${f}" value="${esc(m[f])}" ${extra}>`;
+  const ninp = (m, f, step = "any") => `<input type="number" min="0" step="${step}" id="i-${f}-${m.id}" data-i="${m.id}" data-f="${f}" value="${m[f]}">`;
+
+  /* Inventario */
+  function viewInventory() {
+    const counts = Object.fromEntries(Object.keys(CATS).map((k) => [k, state.items.filter((m) => m.cat === k).length]));
+    const chips = [["todos", "Todo", state.items.length], ...Object.entries(CATS).map(([k, c]) => [k, c.label, counts[k]])]
+      .map(([k, l, n]) => `<button class="chip" data-act="inv-filter" data-k="${k}" aria-pressed="${invFilter === k}">${l}<span class="n">${n}</span></button>`).join("");
+
+    const q = invSearch.trim().toLowerCase();
+    const visible = state.items.filter((m) => (invFilter === "todos" || m.cat === invFilter) && (!q || `${itemName(m)} ${m.brand} ${m.notes}`.toLowerCase().includes(q)));
+
+    const groups = [];
+    for (const [cat, c] of Object.entries(CATS)) {
+      const its = visible.filter((m) => m.cat === cat);
+      if (!its.length) continue;
+      if (cat === "filamento") {
+        const types = [...new Set(its.map((m) => m.type || "Otro"))].sort((a, b) => FIL_TYPES.indexOf(a) - FIL_TYPES.indexOf(b));
+        for (const t of types) {
+          const sub = its.filter((m) => (m.type || "Otro") === t).sort((a, b) => (a.color || "").localeCompare(b.color || ""));
+          groups.push({ key: `fil-${t}`, title: `Filamento ${t}`, items: sub });
+        }
+      } else {
+        groups.push({ key: cat, title: c.label, items: its.sort((a, b) => itemName(a).localeCompare(itemName(b))) });
+      }
+    }
+
+    const addBtns = (invFilter === "todos" ? Object.keys(CATS) : [invFilter])
+      .map((k) => `<button class="btn" data-act="add-item" data-cat="${k}">+ ${CATS[k].label === "Tinta UV" ? "Tinta UV" : CATS[k].one[0].toUpperCase() + CATS[k].one.slice(1)}</button>`).join("");
+
+    const body = groups.length ? groups.map((g) => `
+      <div class="group-head"><h3>${esc(g.title)}</h3><span class="small muted" data-calc="g-sum:${esc(g.key)}"></span></div>
+      <div class="inv-head label"><span></span><span>Material</span><span>En existencia</span><span>Costo por unidad</span><span>Valor</span></div>
+      <div class="list">${g.items.map(invRow).join("")}</div>`).join("")
+      : `<div class="empty">${state.items.length ? "Nada coincide con el filtro." : "Tu inventario está vacío. Agrega tu primer filamento, blank o madera."}</div>`;
+
+    return `<section class="panel">
+      <section class="stats" aria-label="Resumen del inventario">
+        <div class="stat"><span class="label">Valor del inventario</span><span class="v" data-calc="inv-value"></span><span class="small muted">lo que te costó lo que tienes</span></div>
+        <div class="stat"><span class="label">Filamento</span><span class="v" data-calc="inv-fil"></span><span class="small muted" data-calc="inv-fil-sub"></span></div>
+        <div class="stat"><span class="label">Blanks y madera</span><span class="v" data-calc="inv-pieces"></span><span class="small muted" data-calc="inv-pieces-sub"></span></div>
+        <div class="stat"><span class="label">Por acabarse</span><span class="v" data-calc="inv-low"></span><span class="small muted">debajo del mínimo que pusiste</span></div>
+      </section>
+      <div class="panel-head">
+        <div class="chips" role="group" aria-label="Filtrar por tipo">${chips}</div>
+        <input id="inv-search" type="search" placeholder="Buscar color, tipo, marca…" value="${esc(invSearch)}" style="max-width: 240px">
+      </div>
+      <div class="panel-head">
+        <p class="hint">Haz clic en un material para editar el precio que pagaste y cuánto te queda.</p>
+        <div class="actions">${addBtns}<button class="btn primary" data-act="bundle-open">+ Bundle de filamento</button></div>
+      </div>
+      ${bundleOpen ? bundleForm() : ""}
+      ${body}
+    </section>`;
+  }
+
+  function invRow(m) {
+    const icon = m.cat === "filamento"
+      ? `<span class="swatch" style="background:${esc(m.hex || "#9AA4AE")}" data-calc="i-swatch:${m.id}"></span>`
+      : `<span class="glyph">${CATS[m.cat].glyph}</span>`;
+    return `<div class="item${openItem === m.id ? " open" : ""}">
+      <button class="inv-row" data-act="item-toggle" data-id="${m.id}" aria-expanded="${openItem === m.id}">
+        ${icon}
+        <span><span class="inv-name" data-calc="i-name:${m.id}"></span><br><span class="small muted" data-calc="i-sub:${m.id}"></span></span>
+        <span class="r"><span data-calc="i-stock:${m.id}"></span><small data-calc="i-stock-sub:${m.id}"></small></span>
+        <span class="r hide-sm" data-calc="i-unit:${m.id}"></span>
+        <span class="r hide-sm" data-calc="i-value:${m.id}"></span>
+      </button>
+      ${openItem === m.id ? itemForm(m) : ""}
+    </div>`;
+  }
+
+  function itemForm(m) {
+    let specific = "";
+    if (m.cat === "filamento") {
+      specific = fld("Tipo de material", `<select id="i-type-${m.id}" data-i="${m.id}" data-f="type">${FIL_TYPES.map((t) => opt(t, t, m.type)).join("")}</select>`)
+        + `<div class="field"><span class="label">Color</span><div class="colorpair"><input type="color" id="i-hex-${m.id}" data-i="${m.id}" data-f="hex" value="${esc(m.hex || "#9AA4AE")}" aria-label="Muestra de color">${inp(m, "color", 'placeholder="Ej. Rojo mate"')}</div></div>`
+        + fld("Marca / origen", inp(m, "brand", 'placeholder="Ej. Bambu, Sunlu, bundle…"'), "span2");
+    } else if (m.cat === "madera") {
+      specific = fld("Tipo de madera", inp(m, "type", 'placeholder="Basswood, MDF, Plywood…"'))
+        + fld("Grosor (mm)", inp(m, "thickness", 'inputmode="decimal" placeholder="3"'))
+        + fld("Tamaño de la hoja", inp(m, "size", 'placeholder="12 × 12 in"'), "span2");
+    } else {
+      specific = fld("Nombre", inp(m, "name", 'placeholder="Ej. Tumbler 20 oz, coaster redondo…"'), "span2")
+        + fld("Medida / detalle", inp(m, "size", 'placeholder="Ej. 4 in, 20 oz"'))
+        + fld("Tipo", `<select id="i-cat-${m.id}" data-i="${m.id}" data-f="cat">${Object.entries(CATS).filter(([k]) => k !== "filamento").map(([k, c]) => opt(k, c.label, m.cat)).join("")}</select>`);
+    }
+    const unitSel = `<select id="i-unit-${m.id}" data-i="${m.id}" data-f="unit" aria-label="Unidad" style="width:90px">${UNITS.map((u) => opt(u, u, m.unit)).join("")}</select>`;
+    const isFil = m.cat === "filamento";
+    return `<div class="form">
+      <div class="fgrid">${specific}</div>
+      <div class="fgrid">
+        ${fld(isFil ? "Gramos por rollo" : "Cantidad que trae la compra", `<div class="withunit">${ninp(m, "packQty")}${isFil ? '<span class="small muted mono">g</span>' : unitSel}</div>`, "", isFil ? "Un rollo de 1 kg = 1000 g" : "Ej. paquete de 20 piezas = 20")}
+        ${fld(isFil ? "Precio que pagaste por el rollo" : "Precio que pagaste", ninp(m, "packPrice", "0.01"), "", isFil ? "Si fue bundle: precio total ÷ número de rollos" : "Precio total de esa compra, CAD")}
+        ${fld("Te queda", `<div class="withunit">${ninp(m, "stock")}<span class="small muted mono" data-calc="i-unitlabel:${m.id}"></span></div>`, "", isFil ? "Pesa el rollo y resta el carrete (~250 g) o calcula" : "Lo que tienes hoy")}
+        ${fld("Avisarme cuando queden", `<div class="withunit">${ninp(m, "lowAt")}<span class="small muted mono" data-calc="i-unitlabel2:${m.id}"></span></div>`, "", "0 = sin aviso")}
+        ${fld("Notas", inp(m, "notes", 'placeholder="Proveedor, link, fecha de compra…"'), "full")}
+      </div>
+      <div class="calcbar">
+        <div><span class="label" data-calc="i-unitcap:${m.id}"></span><span class="v" data-calc="i-unit2:${m.id}"></span></div>
+        <div><span class="label">Valor de lo que te queda</span><span class="v" data-calc="i-value2:${m.id}"></span></div>
+        <div><span class="label">Usado en proyectos</span><span class="v" data-calc="i-used:${m.id}"></span></div>
+      </div>
+      <div class="foot">
+        <div class="actions">
+          <button class="btn danger" data-act="del-item" data-id="${m.id}">Eliminar</button>
+          <button class="btn" data-act="dup-item" data-id="${m.id}">Duplicar${isFil ? " (otro color)" : ""}</button>
+        </div>
+        <button class="btn" data-act="item-toggle" data-id="${m.id}">Cerrar</button>
+      </div>
+    </div>`;
+  }
+
+  function bundleForm() {
+    return `<div class="card">
+      <h2>Agregar un bundle de filamento</h2>
+      <p class="hint">Escribe el precio total y los colores. Se crea un rollo por color y el precio se reparte en partes iguales.</p>
+      <div class="fgrid">
+        ${fld("Tipo", `<select id="b-type">${FIL_TYPES.map((t) => opt(t, t, "PLA")).join("")}</select>`)}
+        ${fld("Marca / origen", `<input id="b-brand" placeholder="Ej. Sunlu, Elegoo…">`)}
+        ${fld("Precio total del bundle", `<input id="b-price" type="number" min="0" step="0.01" value="71">`)}
+        ${fld("Gramos por rollo", `<input id="b-grams" type="number" min="0" step="1" value="1000">`)}
+        ${fld("Colores (uno por línea o separados por coma)", `<textarea id="b-colors" rows="3" placeholder="Negro, Blanco, Rojo, Azul"></textarea>`, "full")}
+      </div>
+      <div class="foot"><span class="badge" id="b-preview">Escribe los colores</span>
+        <div class="actions"><button class="btn" data-act="bundle-close">Cancelar</button><button class="btn primary" data-act="bundle-add">Agregar rollos</button></div></div>
+    </div>`;
+  }
+  const bundleColors = () => (document.getElementById("b-colors")?.value || "").split(/[\n,]+/).map((s) => s.trim()).filter(Boolean);
+  function bundlePreview() {
+    const el = document.getElementById("b-preview"); if (!el) return;
+    const n = bundleColors().length, price = num(document.getElementById("b-price").value);
+    el.textContent = n ? `${n} rollo${n === 1 ? "" : "s"} · ${money(price / n)} cada uno` : "Escribe los colores";
+  }
+  const COLOR_HEX = { negro: "#1B1B1B", blanco: "#F4F4F2", rojo: "#C8102E", azul: "#1D4ED8", verde: "#15803D", amarillo: "#FACC15", naranja: "#EA580C", gris: "#8A8F96", rosa: "#EC4899", morado: "#7E22CE", cafe: "#7C4A21", "café": "#7C4A21", dorado: "#C9A227", plateado: "#C0C4C8", transparente: "#D6E6EE", beige: "#D8C3A5", turquesa: "#14B8A6" };
+  const guessHex = (c) => { const k = c.toLowerCase().split(" ")[0]; return COLOR_HEX[k] || "#9AA4AE"; };
+
+  /* Máquinas */
+  function viewMachines() {
+    const items = state.machines.map((m) => {
+      const repairs = m.repairs.map((r, i) => `<div class="line">
+          <input id="r-l-${m.id}-${i}" data-c="${m.id}" data-list="repairs" data-i="${i}" data-f="label" value="${esc(r.label)}" placeholder="Qué se cambió o reparó (boquilla, banda, lente…)">
+          <input type="date" id="r-d-${m.id}-${i}" data-c="${m.id}" data-list="repairs" data-i="${i}" data-f="date" value="${esc(r.date)}" aria-label="Fecha">
+          <input type="number" min="0" step="0.01" id="r-a-${m.id}-${i}" data-c="${m.id}" data-list="repairs" data-i="${i}" data-f="amount" value="${r.amount}" aria-label="Costo">
+          ${del("del-repair", `data-id="${m.id}" data-i="${i}"`, "Quitar reparación")}
+        </div>`).join("");
+      return `<div class="item">
+        <div class="mac">
+          ${fld("Máquina", `<input id="c-name-${m.id}" data-c="${m.id}" data-f="name" value="${esc(m.name)}">`)}
+          ${fld("Tipo", `<select id="c-kind-${m.id}" data-c="${m.id}" data-f="kind">${Object.entries(MACHINE_KINDS).map(([k, v]) => opt(k, v, m.kind)).join("")}</select>`)}
+          ${fld("Watts promedio", `<input type="number" min="0" step="1" id="c-w-${m.id}" data-c="${m.id}" data-f="watts" value="${m.watts}">`)}
+          ${fld("Precio de compra", `<input type="number" min="0" step="0.01" id="c-p-${m.id}" data-c="${m.id}" data-f="price" value="${m.price}">`)}
+          ${del("del-mac", `data-id="${m.id}"`, "Eliminar máquina")}
+        </div>
+        <div class="mac2">
+          ${fld("Vida útil (horas de trabajo)", `<input type="number" min="0" step="100" id="c-life-${m.id}" data-c="${m.id}" data-f="lifeHours" value="${m.lifeHours}">`, "", "Cuántas horas crees que va a trabajar antes de reemplazarla")}
+          <div class="calcbar">
+            <div><span class="label">Luz / hora</span><span class="v" data-calc="c-hour:${m.id}"></span></div>
+            <div><span class="label">Desgaste / hora</span><span class="v" data-calc="c-dep:${m.id}"></span></div>
+            <div><span class="label">Total / hora</span><span class="v" data-calc="c-total:${m.id}"></span></div>
+            <div><span class="label">Horas en proyectos</span><span class="v" data-calc="c-used:${m.id}"></span></div>
+          </div>
+        </div>
+        <div class="repairs">
+          <div class="group-head"><span class="label">Reparaciones y mantenimiento</span><span class="small muted" data-calc="c-rep:${m.id}"></span></div>
+          ${repairs}
+          <div><button class="btn small-btn" data-act="add-repair" data-id="${m.id}">+ Agregar reparación</button></div>
+        </div>
+      </div>`;
+    }).join("");
+    return `<section class="panel">
+      <div class="card">
+        <h2>Tus tarifas</h2>
+        <div class="fgrid">
+          ${fld("Luz: precio por kWh (CAD)", `<input type="number" min="0" step="0.01" id="kwh" data-g="kwhRate" value="${state.kwhRate}">`, "", "En Alberta suele quedar entre $0.15 y $0.25. Búscalo en tu factura.")}
+          ${fld("Mano de obra de taller: por hora (CAD)", `<input type="number" min="0" step="0.5" id="labor-rate" data-g="laborRate" value="${state.laborRate}">`, "", "Lijar, pintar, ensamblar, quitar soportes, empacar.")}
+          ${fld("Diseño: por hora (CAD)", `<input type="number" min="0" step="0.5" id="design-rate" data-g="designRate" value="${state.designRate}">`, "", "Modificar o diseñar archivos, preparar el arte para UV o láser.")}
+        </div>
+        <div class="formula">luz = watts ÷ 1000 × horas × tarifa kWh<br>desgaste = (precio de compra + reparaciones) ÷ vida útil × horas<br>mano de obra = minutos de trabajo ÷ 60 × tarifa de taller o de diseño</div>
+      </div>
+      <div class="panel-head"><p class="hint">Pon lo que pagaste por cada máquina para que cada proyecto pague su parte del desgaste. Los watts y la vida útil son estimaciones; ajústalos cuando tengas tus datos.</p>
+        <button class="btn primary" data-act="add-mac">+ Agregar máquina</button></div>
+      <div class="list">${items || `<div class="empty">No hay máquinas.</div>`}</div>
+    </section>`;
+  }
+
+  /* Proyectos */
+  function viewProjects(kind) {
+    const isQuote = kind === "cotizacion";
+    const projects = state.projects.filter((p) => p.kind === kind).sort((a, b) => b.date.localeCompare(a.date));
+    const rows = projects.map((p) => `
+      <div class="item${openId === p.id ? " open" : ""}">
+        <button class="row" data-act="toggle" data-id="${p.id}" aria-expanded="${openId === p.id}">
+          <div><div class="name" data-calc="p-name:${p.id}"></div><div class="small muted" data-calc="p-meta:${p.id}"></div></div>
+          <div class="figs">
+            ${isQuote
+              ? `<span class="muted">Costo por pieza <b data-calc="q-cpp:${p.id}"></b></span><span class="muted">Precio sugerido <b data-calc="q-sug:${p.id}"></b></span><span class="badge" data-calc="q-refbadge:${p.id}"></span>`
+              : `<span class="muted">Venta <b data-calc="p-sale:${p.id}"></b></span><span class="muted">Costo <b data-calc="p-total:${p.id}"></b></span><span data-calc="p-pill:${p.id}"></span>`}
+          </div>
+        </button>
+        ${openId === p.id ? editor(p) : ""}
+      </div>`).join("");
+    if (isQuote) return `<section class="panel">
+      <div class="panel-head"><p class="hint">Calcula el costo de un producto <b>antes</b> de venderlo, compáralo con lo que cobran otros y decide tu precio. Cuando lo vendas, conviértelo en venta.</p>
+        <button class="btn primary" data-act="add-proj" data-kind="cotizacion">+ Nuevo producto a cotizar</button></div>
+      <div class="list">${rows || `<div class="empty">Aún no hay productos por cotizar. Crea uno, por ejemplo “Maceta PLA con nombre en UV”.</div>`}</div>
+    </section>`;
+    return `<section class="panel">
+      <section class="stats" aria-label="Resumen de ventas">
+        <div class="stat"><span class="label">Ventas</span><span class="v" data-calc="t-sales"></span><span class="small muted" data-calc="t-count"></span></div>
+        <div class="stat"><span class="label">Costos</span><span class="v" data-calc="t-cost"></span><span class="small muted" data-calc="t-elec"></span></div>
+        <div class="stat"><span class="label">Ganancia</span><span class="v" data-calc="t-profit"></span><span class="small muted">ventas − costos</span></div>
+        <div class="stat"><span class="label">Margen</span><span class="v" data-calc="t-margin"></span><span class="small muted">ganancia ÷ ventas</span></div>
+      </section>
+      <div class="panel-head"><p class="hint">Cada proyecto es una venta. Elige los materiales de tu inventario, el tiempo de cada máquina y otros gastos; la ganancia se calcula al momento.</p>
+        <button class="btn primary" data-act="add-proj">+ Nuevo proyecto</button></div>
+      <div class="list">${rows || `<div class="empty">Aún no hay proyectos. Crea el primero, por ejemplo “Coasters madera UV”.</div>`}</div>
+      <div class="card" id="monthly"></div>
+    </section>`;
+  }
+
+  function materialOptions(sel, kind) {
+    const pref = PREFERRED[kind] || [];
+    const order = [...pref, ...Object.keys(CATS).filter((k) => !pref.includes(k))];
+    return order.map((k) => [k, CATS[k]]).map(([k, c]) => {
+      const its = state.items.filter((m) => m.cat === k);
+      return its.length ? `<optgroup label="${c.label}">${its.map((m) => opt(m.id, itemName(m), sel)).join("")}</optgroup>` : "";
+    }).join("");
+  }
+
+  // Renglones de material; `s` = índice del proceso, o "" para materiales generales
+  function matLinesHtml(p, list, s, kind, locked) {
+    const mats = itemById();
+    const sAttr = s === "" ? "" : `data-step="${s}"`;
+    return list.map((x, i) => {
+      const m = mats.get(x.materialId);
+      const key = `${p.id}-${s === "" ? "g" : s}-${i}`;
+      return `<div class="line">
+        <select id="pm-${key}" data-p="${p.id}" ${sAttr} data-list="materials" data-i="${i}" data-f="materialId" aria-label="Material" ${locked ? "disabled" : ""}>${materialOptions(x.materialId, kind)}</select>
+        <div class="withunit"><input type="number" min="0" step="any" id="pq-${key}" data-p="${p.id}" ${sAttr} data-list="materials" data-i="${i}" data-f="qty" value="${x.qty}" aria-label="Cantidad" ${locked ? "disabled" : ""}><span class="small muted mono">${esc(m?.unit ?? "")}</span></div>
+        <span class="cost" data-calc="pm-cost:${p.id}:${s === "" ? "g" : s}:${i}"></span>
+        ${locked ? "<span></span>" : del("del-line", `data-p="${p.id}" ${sAttr} data-list="materials" data-i="${i}"`, "Quitar material")}
+      </div>`;
+    }).join("");
+  }
+
+  function editor(p) {
+    const macs = macById();
+    const locked = !!p.deducted;
+    const steps = p.steps.map((st, s) => {
+      const mac = macs.get(st.machineId);
+      const kind = mac?.kind || "3d";
+      return `<div class="step">
+        <div class="step-head" data-hm="${p.id}:${s}">
+          <span class="step-tag ${kind}">${MACHINE_KINDS[kind]}</span>
+          <select id="ps-${p.id}-${s}" data-p="${p.id}" data-step="${s}" data-f="machineId" aria-label="Máquina">${state.machines.map((m) => opt(m.id, m.name, st.machineId)).join("")}</select>
+          <div class="hm">
+            <input type="number" min="0" step="1" id="ph-${p.id}-${s}" data-hmf="h" value="${Math.floor(st.minutes / 60)}" aria-label="Horas"><span class="small muted">h</span>
+            <input type="number" min="0" step="1" id="pmin-${p.id}-${s}" data-hmf="m" value="${Math.round(st.minutes % 60)}" aria-label="Minutos"><span class="small muted">min</span>
+          </div>
+          ${del("del-step", `data-p="${p.id}" data-step="${s}"`, "Quitar proceso")}
+        </div>
+        <div class="step-body">
+          ${st.materials.length ? `<span class="label">Materiales de este proceso</span>` : ""}
+          ${matLinesHtml(p, st.materials, s, kind, locked)}
+          ${locked ? "" : `<div><button class="btn small-btn" data-act="add-line" data-p="${p.id}" data-step="${s}" data-list="materials">+ Agregar material</button></div>`}
+          <div class="step-foot small muted"><span data-calc="st-elec:${p.id}:${s}"></span><span data-calc="st-sum:${p.id}:${s}"></span></div>
+        </div>
+      </div>`;
+    }).join("");
+    const addStepBtns = Object.entries(MACHINE_KINDS)
+      .filter(([k]) => state.machines.some((m) => m.kind === k))
+      .map(([k, l]) => `<button class="btn" data-act="add-step" data-p="${p.id}" data-kind="${k}">+ ${l}</button>`).join("");
+    const general = matLinesHtml(p, p.materials, "", "", locked);
+    const laborLines = p.labor.map((l, i) => `<div class="line labor" data-lhm="${p.id}:${i}">
+        <input id="pl-${p.id}-${i}" data-p="${p.id}" data-list="labor" data-i="${i}" data-f="label" value="${esc(l.label)}" placeholder="Modificar archivo, lijar, pintar, ensamblar, empacar…">
+        <div class="hm">
+          <input type="number" min="0" step="1" id="plh-${p.id}-${i}" data-lhmf="h" value="${Math.floor(l.minutes / 60)}" aria-label="Horas"><span class="small muted">h</span>
+          <input type="number" min="0" step="1" id="plm-${p.id}-${i}" data-lhmf="m" value="${Math.round(l.minutes % 60)}" aria-label="Minutos"><span class="small muted">min</span>
+        </div>
+        <select id="plk-${p.id}-${i}" data-p="${p.id}" data-list="labor" data-i="${i}" data-f="kind" aria-label="Tipo de trabajo">
+          ${opt("taller", "Taller", l.kind === "diseno" ? "diseno" : "taller")}${opt("diseno", "Diseño", l.kind === "diseno" ? "diseno" : "taller")}
+        </select>
+        <select id="plp-${p.id}-${i}" data-p="${p.id}" data-list="labor" data-i="${i}" data-f="perPiece" aria-label="Cómo se cuenta">
+          ${opt("0", "en total", l.perPiece ? "1" : "0")}${opt("1", "por pieza", l.perPiece ? "1" : "0")}
+        </select>
+        <span class="cost" data-calc="lab-cost:${p.id}:${i}"></span>
+        ${del("del-line", `data-p="${p.id}" data-list="labor" data-i="${i}"`, "Quitar trabajo")}
+      </div>`).join("");
+    const extraLines = p.extras.map((e, i) => `<div class="line">
+        <input id="pe-${p.id}-${i}" data-p="${p.id}" data-list="extras" data-i="${i}" data-f="label" value="${esc(e.label)}" placeholder="Concepto (empaque, envío, comisión…)">
+        <div><input type="number" min="0" step="0.01" id="pea-${p.id}-${i}" data-p="${p.id}" data-list="extras" data-i="${i}" data-f="amount" value="${e.amount}" aria-label="Monto"></div>
+        <span class="cost" data-calc="pe-cost:${p.id}:${i}"></span>
+        ${del("del-line", `data-p="${p.id}" data-list="extras" data-i="${i}"`, "Quitar costo")}
+      </div>`).join("");
+
+    const stockCtl = locked
+      ? `<span class="badge ok">Ya se descontó del inventario</span><button class="btn link" data-act="restock" data-id="${p.id}">Devolver al inventario</button>`
+      : allMaterials(p).length ? `<button class="btn" data-act="deduct" data-id="${p.id}">Descontar estos materiales del inventario</button><span class="small muted">Úsalo cuando termines el proyecto para que tu inventario quede al día.</span>` : "";
+
+    const micOn = micSlot?.pid === p.id;
+    return `<div class="editor">
+      <div class="passist ai-only">
+        <span class="label">Dictar datos de este ${p.kind === "cotizacion" ? "producto" : "proyecto"}</span>
+        <div class="assist-row">
+          <button class="mic${micOn ? " on" : ""}" id="pmic-${p.id}" data-act="mic" data-id="${p.id}" aria-pressed="${micOn}"><span class="mic-dot"></span><span id="pmic-label-${p.id}">${micOn ? "Detener" : "Dictar"}</span></button>
+          <textarea id="pcmd-${p.id}" rows="2" placeholder="Ej.: Impresión 3D 2 horas y media con 85 gramos de PLA rojo. Luego UV 20 minutos con 2 ml de tinta. Lijar 3 minutos por pieza."></textarea>
+          <button class="btn primary" data-act="cmd-go" data-id="${p.id}" id="pcmd-go-${p.id}">Interpretar</button>
+        </div>
+        <div id="pcmd-status-${p.id}" class="small muted" aria-live="polite"></div>
+        <div id="pcmd-preview-${p.id}"></div>
+      </div>
+      <div class="grid5">
+        ${fld("Proyecto", `<input id="p-name-${p.id}" data-p="${p.id}" data-f="name" value="${esc(p.name)}">`)}
+        ${fld("Cliente", `<input id="p-client-${p.id}" data-p="${p.id}" data-f="client" value="${esc(p.client)}">`)}
+        ${fld("Fecha", `<input type="date" id="p-date-${p.id}" data-p="${p.id}" data-f="date" value="${esc(p.date)}">`)}
+        ${fld("Piezas", `<input type="number" min="1" step="1" id="p-pieces-${p.id}" data-p="${p.id}" data-f="pieces" value="${p.pieces}">`)}
+        ${fld("Precio de venta total", `<input type="number" min="0" step="0.01" id="p-sale-${p.id}" data-p="${p.id}" data-f="salePrice" value="${p.salePrice}">`)}
+      </div>
+      <div class="sub">
+        <span class="label">Procesos · una máquina por bloque, con su tiempo y los materiales que usó</span>
+        ${steps || `<p class="hint small">Agrega cada máquina que usaste. Si imprimiste en 3D y luego en UV, agrega los dos.</p>`}
+        <div class="actions">${addStepBtns}</div>
+      </div>
+      <div class="sub">
+        <span class="label">Tu mano de obra · <span data-calc="lab-rate"></span></span>
+        ${laborLines}
+        <div><button class="btn small-btn" data-act="add-line" data-p="${p.id}" data-list="labor">+ Agregar trabajo</button></div>
+        <div class="small muted mono" data-calc="lab-sum:${p.id}"></div>
+      </div>
+      <div class="sub">
+        <span class="label">Materiales sin máquina (pegamento, argollas, barniz…)</span>
+        ${general}
+        ${locked ? "" : `<div><button class="btn small-btn" data-act="add-line" data-p="${p.id}" data-list="materials">+ Agregar material</button></div>`}
+        <div data-calc="p-missing:${p.id}"></div>
+        <div class="stockline">${p.kind === "venta" ? stockCtl : ""}</div>
+      </div>
+      <div class="sub"><span class="label">Otros costos</span>${extraLines}
+        <div><button class="btn link" data-act="add-line" data-p="${p.id}" data-list="extras">+ Otro costo</button></div></div>
+      ${fld("Notas", `<textarea id="p-notes-${p.id}" data-p="${p.id}" data-f="notes" rows="2">${esc(p.notes)}</textarea>`)}
+      <div class="summary">
+        <div><div class="label">Materiales</div><div class="v" data-calc="s-mat:${p.id}"></div></div>
+        <div><div class="label" data-calc="s-kwh:${p.id}"></div><div class="v" data-calc="s-elec:${p.id}"></div></div>
+        <div><div class="label">Desgaste de máquina</div><div class="v" data-calc="s-dep:${p.id}"></div></div>
+        <div><div class="label">Mano de obra</div><div class="v" data-calc="s-labor:${p.id}"></div></div>
+        <div><div class="label">Otros</div><div class="v" data-calc="s-extra:${p.id}"></div></div>
+        <div><div class="label">Costo total</div><div class="v" data-calc="s-total:${p.id}"></div></div>
+        <div><div class="label">Costo por pieza</div><div class="v" data-calc="s-perpiece:${p.id}"></div></div>
+        <div><div class="label">Ganancia</div><div class="v big" data-calc="s-profit:${p.id}"></div></div>
+        <div><div class="label">Margen</div><div class="v big" data-calc="s-margin:${p.id}"></div></div>
+      </div>
+      <div data-calc="p-noprice:${p.id}"></div>
+      ${p.kind === "cotizacion" ? pricingPanel(p) : ""}
+      <div class="foot">
+        <button class="btn danger" data-act="del-proj" data-id="${p.id}">Eliminar</button>
+        <div class="actions">
+          ${p.kind === "cotizacion" ? `<button class="btn" data-act="to-sale" data-id="${p.id}">Ya lo vendí: pasar a Proyectos vendidos</button>` : ""}
+          <button class="btn" data-act="toggle" data-id="${p.id}">Cerrar</button>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function pricingPanel(p) {
+    const refs = p.refs.map((r, i) => `<div class="line refline">
+        <input id="rf-s-${p.id}-${i}" data-p="${p.id}" data-list="refs" data-i="${i}" data-f="source" value="${esc(r.source)}" placeholder="Dónde (Etsy, Amazon, Marketplace…)">
+        <input id="rf-t-${p.id}-${i}" data-p="${p.id}" data-list="refs" data-i="${i}" data-f="title" value="${esc(r.title)}" placeholder="Qué producto / link">
+        <input type="number" min="0" step="0.01" id="rf-p-${p.id}-${i}" data-p="${p.id}" data-list="refs" data-i="${i}" data-f="price" value="${r.price}" aria-label="Precio por pieza">
+        ${del("del-line", `data-p="${p.id}" data-list="refs" data-i="${i}"`, "Quitar referencia")}
+      </div>`).join("");
+    return `<div class="pricing">
+      <h3>Precio</h3>
+      <div class="fgrid">
+        ${fld("Margen que quieres ganar (%)", `<input type="number" min="0" max="95" step="1" id="p-margin-${p.id}" data-p="${p.id}" data-f="marginPct" value="${p.marginPct}">`, "", "Sobre el precio de venta, después de pagar tu mano de obra")}
+        <div class="calcbar span2">
+          <div><span class="label">Costo por pieza</span><span class="v" data-calc="q-cpp:${p.id}"></span></div>
+          <div><span class="label">Precio sugerido por pieza</span><span class="v big" data-calc="q-sug:${p.id}"></span></div>
+          <div><span class="label">Mínimo sin perder</span><span class="v" data-calc="q-min:${p.id}"></span></div>
+        </div>
+      </div>
+      <div class="formula">precio sugerido = costo por pieza ÷ (1 − margen)</div>
+      <div class="sub">
+        <span class="label">Precios de la competencia (por pieza, CAD)</span>
+        ${refs || `<p class="hint small">Agrega precios que veas en Etsy, Amazon, Facebook Marketplace o ferias, o pídele a Claude un rango estimado.</p>`}
+        <div class="actions">
+          <button class="btn small-btn" data-act="add-line" data-p="${p.id}" data-list="refs">+ Agregar precio que encontré</button>
+          <button class="btn small-btn ai-only" data-act="ask-prices" data-id="${p.id}">Pedir a Claude un rango de precios</button>
+        </div>
+        <div class="small muted" id="ask-status-${p.id}"></div>
+        <div data-calc="q-compare:${p.id}"></div>
+      </div>
+    </div>`;
+  }
+
+  /* ── números en vivo (sin redibujar campos, así no se pierde el foco) ── */
+  function refresh() {
+    const mats = itemById(), macs = macById();
+    const proj = new Map(state.projects.map((p) => [p.id, p]));
+    const bd = new Map(state.projects.map((p) => [p.id, breakdown(p)]));
+    let sales = 0, cost = 0, laborTot = 0;
+    const ventas = state.projects.filter((x) => x.kind === "venta");
+    ventas.forEach((x) => { const b = bd.get(x.id); sales += x.salePrice; cost += b.total; laborTot += b.labor; });
+    const pricing = (p, b) => {
+      const pieces = Math.max(1, p.pieces || 1);
+      const cpp = b.total / pieces;
+      const m = Math.min(0.95, Math.max(0, (p.marginPct || 0) / 100));
+      const prices = p.refs.map((r) => r.price).filter((v) => v > 0);
+      return { cpp, sug: cpp / (1 - m), prices };
+    };
+    const profit = sales - cost;
+    const used = new Map();
+    state.projects.forEach((p) => allMaterials(p).forEach((x) => used.set(x.materialId, (used.get(x.materialId) || 0) + x.qty)));
+
+    const fil = state.items.filter((m) => m.cat === "filamento");
+    const filG = fil.reduce((s, m) => s + m.stock, 0);
+    const pieces = state.items.filter((m) => m.cat === "blank" || m.cat === "madera");
+    const lows = state.items.filter(isLow);
+
+    const set = (el, text) => { if (el.textContent !== text) el.textContent = text; };
+    document.querySelectorAll("[data-calc]").forEach((el) => {
+      const parts = el.dataset.calc.split(":");
+      const [k, a, i] = parts;
+      const p = proj.get(a), b = bd.get(a), m = mats.get(a);
+      switch (k) {
+        case "inv-value": return set(el, money(state.items.reduce((s, x) => s + stockValue(x), 0)));
+        case "inv-fil": return set(el, `${qtyFmt(filG / 1000)} kg`);
+        case "inv-fil-sub": return set(el, `${fil.length} rollo${fil.length === 1 ? "" : "s"} · ${[...new Set(fil.map((x) => x.type))].join(", ") || "—"}`);
+        case "inv-pieces": return set(el, qtyFmt(pieces.reduce((s, x) => s + x.stock, 0)));
+        case "inv-pieces-sub": {
+          const bl = state.items.filter((x) => x.cat === "blank").reduce((s, x) => s + x.stock, 0);
+          const md = state.items.filter((x) => x.cat === "madera").reduce((s, x) => s + x.stock, 0);
+          return set(el, `${qtyFmt(bl)} blanks · ${qtyFmt(md)} hojas`);
+        }
+        case "inv-low": el.classList.toggle("neg", lows.length > 0); return set(el, String(lows.length));
+        case "g-sum": {
+          const key = parts.slice(1).join(":");
+          const its = key.startsWith("fil-") ? fil.filter((x) => (x.type || "Otro") === key.slice(4)) : state.items.filter((x) => x.cat === key);
+          const val = its.reduce((s, x) => s + stockValue(x), 0);
+          return set(el, key.startsWith("fil-")
+            ? `${its.length} color${its.length === 1 ? "" : "es"} · ${qtyFmt(its.reduce((s, x) => s + x.stock, 0) / 1000)} kg · ${money(val)}`
+            : `${its.length} tipo${its.length === 1 ? "" : "s"} · ${money(val)}`);
+        }
+        case "i-swatch": if (m) el.style.background = m.hex || "#9AA4AE"; return;
+        case "i-name": return m && set(el, itemName(m));
+        case "i-sub": return m && set(el, itemSub(m));
+        case "i-stock": if (!m) return; el.classList.toggle("neg", isLow(m)); return set(el, stockText(m));
+        case "i-stock-sub": if (!m) return;
+          return set(el, isLow(m) ? "por acabarse" : m.cat === "filamento" && m.packQty > 0 ? `${qtyFmt(m.stock / m.packQty)} rollo` : "");
+        case "i-unit": case "i-unit2": if (!m) return;
+          return set(el, m.packQty > 0 ? `${money4(unitCost(m))}/${m.unit}` : "falta cantidad");
+        case "i-unitcap": return m && set(el, `Costo por ${m.unit}`);
+        case "i-unitlabel": case "i-unitlabel2": return m && set(el, m.unit);
+        case "i-value": case "i-value2": return m && set(el, money(stockValue(m)));
+        case "i-used": return m && set(el, `${qtyFmt(used.get(m.id) || 0)} ${m.unit}`);
+        case "t-sales": return set(el, money(sales));
+        case "t-count": return set(el, `${ventas.length} proyecto${ventas.length === 1 ? "" : "s"}`);
+        case "q-cpp": return p && b && set(el, money(pricing(p, b).cpp));
+        case "q-min": return p && b && set(el, money(pricing(p, b).cpp));
+        case "q-sug": return p && b && set(el, money(pricing(p, b).sug));
+        case "q-refbadge": { if (!p) return; const n = pricing(p, b).prices.length;
+          return set(el, n ? `${n} precio${n === 1 ? "" : "s"} de referencia` : "sin comparar"); }
+        case "q-compare": { if (!p || !b) return;
+          const { sug, cpp, prices } = pricing(p, b);
+          if (!prices.length) { el.innerHTML = ""; return; }
+          const lo = Math.min(...prices), hi = Math.max(...prices), avg = prices.reduce((s, v) => s + v, 0) / prices.length;
+          const span = Math.max(hi, sug, cpp) * 1.08 || 1;
+          const x = (v) => `${Math.min(100, (v / span) * 100).toFixed(1)}%`;
+          let verdict;
+          if (cpp > hi) verdict = `<span class="badge bad">Te cuesta más hacerlo (${money(cpp)}) que el precio más alto que encontraste. Revisa costos o busca otro mercado.</span>`;
+          else if (sug > hi) verdict = `<span class="badge warn">Tu precio sugerido queda arriba del más alto (${money(hi)}). Podrías bajar el margen o destacar lo personalizado.</span>`;
+          else if (sug < lo) verdict = `<span class="badge ok">Tu precio sugerido está debajo del más bajo (${money(lo)}). Probablemente puedes cobrar más.</span>`;
+          else verdict = `<span class="badge ok">Tu precio sugerido está dentro del rango del mercado.</span>`;
+          el.innerHTML = `<div class="compare">
+            <div class="cmp-stats"><span>Más bajo <b>${money(lo)}</b></span><span>Promedio <b>${money(avg)}</b></span><span>Más alto <b>${money(hi)}</b></span></div>
+            <div class="cmp-bar" aria-hidden="true">
+              <span class="cmp-range" style="left:${x(lo)};width:calc(${x(hi)} - ${x(lo)})"></span>
+              ${prices.map((v) => `<span class="cmp-dot" style="left:${x(v)}"></span>`).join("")}
+              <span class="cmp-mark cost" style="left:${x(cpp)}"><i>costo</i></span>
+              <span class="cmp-mark sug" style="left:${x(sug)}"><i>tu precio</i></span>
+            </div>
+            ${verdict}
+          </div>`;
+          return; }
+        case "t-cost": return set(el, money(cost));
+        case "t-elec": return set(el, `incluye tu mano de obra: ${money(laborTot)}`);
+        case "t-profit": el.classList.toggle("neg", profit < 0); return set(el, money(profit));
+        case "t-margin": return set(el, sales > 0 ? pct(profit / sales) : "—");
+        case "c-hour": { const c = macs.get(a); return set(el, money4(((c?.watts ?? 0) / 1000) * state.kwhRate)); }
+        case "p-name": return set(el, p?.name || "Sin nombre");
+        case "p-meta": return p && set(el, `${p.date}${p.client ? " · " + p.client : ""} · ${hm(b.minutes)} de máquina`);
+        case "p-sale": return p && set(el, money(p.salePrice));
+        case "p-total": return b && set(el, money(b.total));
+        case "p-pill": if (!b) return;
+          el.className = `badge ${b.profit >= 0 ? "ok" : "bad"}`;
+          return set(el, `${b.profit >= 0 ? "Ganancia" : "Pérdida"} ${money(b.profit)} · ${pct(b.margin)}`);
+        case "p-missing": if (!b) return;
+          el.className = b.missing ? "badge warn" : "";
+          return set(el, b.missing ? "Algún material no tiene cantidad de compra; su costo cuenta como $0. Complétalo en Inventario." : "");
+        case "pm-cost": { const list = !p ? null : i === "g" ? p.materials : p.steps[+i]?.materials;
+          const x = list?.[+parts[3]]; const mm = mats.get(x?.materialId);
+          return set(el, x ? (mm && mm.packQty > 0 ? money(x.qty * unitCost(mm)) : "—") : ""); }
+        case "st-elec": { const st = p?.steps[+i]; if (!st) return; const mac = macs.get(st.machineId);
+          const depc = machineHourly(mac) * (st.minutes / 60);
+          return set(el, `Luz ${money4(lineElec(mac, st.minutes))} · Desgaste ${mac?.price > 0 ? money4(depc) : "falta precio de la máquina"}`); }
+        case "st-sum": { const st = p?.steps[+i]; if (!st) return; const mac = macs.get(st.machineId);
+          return set(el, `Subtotal del proceso: ${money(linesCost(st.materials, mats) + lineElec(mac, st.minutes) + machineHourly(mac) * (st.minutes / 60))}`); }
+        case "c-dep": { const c = macs.get(a); if (!c) return;
+          return set(el, c.price > 0 ? money4(machineHourly(c)) : "falta precio"); }
+        case "c-total": { const c = macs.get(a); if (!c) return;
+          return set(el, money4(machineHourly(c) + (c.watts / 1000) * state.kwhRate)); }
+        case "c-used": { const mins = state.projects.reduce((s, x) => s + x.steps.filter((t) => t.machineId === a).reduce((ss, t) => ss + t.minutes, 0), 0);
+          return set(el, hm(mins)); }
+        case "c-rep": { const c = macs.get(a); if (!c) return;
+          return set(el, c.repairs.length ? `${c.repairs.length} · total ${money(repairsTotal(c))} (se suma al desgaste)` : "Se suman al desgaste por hora"); }
+        case "lab-rate": return set(el, `taller ${money(state.laborRate)}/h · diseño ${money(state.designRate)}/h`);
+        case "lab-cost": { const l = p?.labor[+i]; if (!l) return;
+          return set(el, money(laborCost(p, l))); }
+        case "lab-sum": { if (!b) return;
+          return set(el, b.laborMin ? `Total: ${hm(b.laborMin)} de trabajo = ${money(b.labor)}` : ""); }
+        case "s-dep": return b && set(el, money4(b.dep));
+        case "s-labor": return b && set(el, money(b.labor));
+        case "s-perpiece": return p && b && set(el, `${money(b.total / Math.max(1, p.pieces || 1))}${p.salePrice > 0 ? ` · vendes a ${money(p.salePrice / Math.max(1, p.pieces || 1))}` : ""}`);
+        case "p-noprice": if (!b) return;
+          el.className = b.noPrice ? "badge warn" : "";
+          return set(el, b.noPrice ? "Una máquina de este proyecto no tiene precio de compra; su desgaste cuenta como $0. Ponlo en Máquinas y tarifas." : "");
+        case "pe-cost": { const e = p?.extras[+i]; return set(el, e ? money(e.amount) : ""); }
+        case "s-mat": return b && set(el, money(b.materialCost));
+        case "s-kwh": return b && set(el, `Luz · ${b.kwh.toFixed(2)} kWh`);
+        case "s-elec": return b && set(el, money4(b.elec));
+        case "s-extra": return b && set(el, money(b.extra));
+        case "s-total": return b && set(el, money(b.total));
+        case "s-profit": if (!b) return; el.classList.toggle("neg", b.profit < 0); return set(el, money(b.profit));
+        case "s-margin": if (!b) return; el.classList.toggle("neg", b.profit < 0); return set(el, pct(b.margin));
+      }
+    });
+
+    const monthly = document.getElementById("monthly");
+    if (monthly) {
+      const by = new Map();
+      ventas.forEach((p) => {
+        const k = p.date.slice(0, 7), b = bd.get(p.id);
+        const c = by.get(k) || { n: 0, s: 0, c: 0, e: 0, m: 0 };
+        by.set(k, { n: c.n + 1, s: c.s + p.salePrice, c: c.c + b.total, e: c.e + b.elec, m: c.m + b.minutes });
+      });
+      const monthName = (k) => { const [y, mo] = k.split("-"); return new Date(+y, +mo - 1, 1).toLocaleDateString("es-CA", { month: "long", year: "numeric" }); };
+      const rows = [...by.entries()].sort((a, b) => b[0].localeCompare(a[0])).map(([k, v]) => `<tr>
+        <td>${esc(monthName(k))}</td><td class="r">${v.n}</td><td class="r">${hm(v.m)}</td><td class="r">${money(v.s)}</td><td class="r">${money(v.c)}</td><td class="r">${money(v.e)}</td>
+        <td class="r${v.s - v.c < 0 ? " neg" : ""}"><b>${money(v.s - v.c)}</b></td></tr>`).join("");
+      monthly.innerHTML = `<h2>Resumen por mes</h2>` + (rows
+        ? `<div class="tablewrap"><table><thead><tr><th>Mes</th><th class="r">Proyectos</th><th class="r">Tiempo</th><th class="r">Ventas</th><th class="r">Costos</th><th class="r">Luz</th><th class="r">Ganancia</th></tr></thead><tbody>${rows}</tbody></table></div>`
+        : `<p class="muted">Aparecerá cuando registres proyectos.</p>`);
+    }
+  }
+
+  /* ── edición ── */
+  const commit = (rerender) => { persist(); rerender ? render() : refresh(); if (backupOpen) { const o = document.getElementById("bk-out"); if (o) o.value = backupJson(); } };
+
+  function onField(e) {
+    const el = e.target;
+    if (el.id === "inv-search") { invSearch = el.value; const pos = el.selectionStart; render(); const s = document.getElementById("inv-search"); s.focus(); s.setSelectionRange(pos, pos); return; }
+    if (el.closest(".card") && el.id?.startsWith("b-")) return bundlePreview();
+    const v = el.type === "number" ? num(el.value) : el.value;
+    const structural = e.type === "change" && el.tagName === "SELECT";
+    if (el.dataset.g) { state[el.dataset.g] = v; return commit(false); }
+    if (el.dataset.i && !el.dataset.list) {
+      const m = state.items.find((x) => x.id === el.dataset.i); if (!m) return;
+      m[el.dataset.f] = v;
+      if (el.dataset.f === "cat") m.unit = CATS[v].unit;
+      return commit(structural && (el.dataset.f === "cat" || el.dataset.f === "type"));
+    }
+    if (el.dataset.c) {
+      const c = state.machines.find((x) => x.id === el.dataset.c); if (!c) return;
+      if (el.dataset.list) c[el.dataset.list][+el.dataset.i][el.dataset.f] = v; else c[el.dataset.f] = v;
+      return commit(structural);
+    }
+    if (el.dataset.lhmf) {
+      const row = el.closest("[data-lhm]"); const [pid, i] = row.dataset.lhm.split(":");
+      const h = num(row.querySelector('[data-lhmf="h"]').value), mi = num(row.querySelector('[data-lhmf="m"]').value);
+      const p = state.projects.find((x) => x.id === pid); if (!p || !p.labor[+i]) return;
+      p.labor[+i].minutes = Math.floor(h) * 60 + Math.floor(mi); return commit(false);
+    }
+    if (el.dataset.f === "perPiece") {
+      const p = state.projects.find((x) => x.id === el.dataset.p); if (!p) return;
+      p.labor[+el.dataset.i].perPiece = el.value === "1"; return commit(false);
+    }
+    if (el.dataset.hmf) {
+      const row = el.closest("[data-hm]"); const [pid, i] = row.dataset.hm.split(":");
+      const h = num(row.querySelector('[data-hmf="h"]').value), mi = num(row.querySelector('[data-hmf="m"]').value);
+      const p = state.projects.find((x) => x.id === pid); if (!p || !p.steps[+i]) return;
+      p.steps[+i].minutes = Math.floor(h) * 60 + Math.floor(mi); return commit(false);
+    }
+    if (el.dataset.p) {
+      const p = state.projects.find((x) => x.id === el.dataset.p); if (!p) return;
+      const owner = el.dataset.step !== undefined ? p.steps[+el.dataset.step] : p;
+      if (!owner) return;
+      if (el.dataset.list) owner[el.dataset.list][+el.dataset.i][el.dataset.f] = v;
+      else owner[el.dataset.f] = v;
+      return commit(structural || (e.type === "change" && el.dataset.f === "date"));
+    }
+  }
+  const isChangeOnly = (t) => t.tagName === "SELECT" || t.type === "date" || t.type === "color";
+  document.addEventListener("input", (e) => { if (!isChangeOnly(e.target) || e.target.type === "color") onField(e); });
+  document.addEventListener("change", (e) => { if (isChangeOnly(e.target) && e.target.type !== "color") onField(e); });
+
+  // Confirmación en dos clics (los diálogos del navegador no funcionan aquí)
+  let armed = null, armTimer;
+  function needsConfirm(btn, armedText) {
+    if (armed === btn) { clearTimeout(armTimer); armed = null; return false; }
+    if (armed) disarm();
+    armed = btn; btn.dataset.orig = btn.textContent; btn.textContent = armedText; btn.classList.add("armed");
+    armTimer = setTimeout(disarm, 3500);
+    return true;
+  }
+  function disarm() { if (!armed) return; armed.textContent = armed.dataset.orig; armed.classList.remove("armed"); armed = null; }
+
+
+  /* ── respaldo: exportar / importar datos ── */
+  const LOCAL_APP = true;
+  const BK_KEY = KEY + ":last-backup";
+  let backupOpen = false;
+  const backupJson = () => JSON.stringify({ app: "jtp-costos", version: 2, exportedAt: new Date().toISOString(), data: state }, null, 2);
+  const lastBackup = () => { try { return localStorage.getItem(BK_KEY); } catch { return null; } };
+  const markBackup = () => { try { localStorage.setItem(BK_KEY, new Date().toISOString()); } catch {} updateBackupBtn(); };
+  function updateBackupBtn() {
+    const b = document.getElementById("backup-btn"); if (!b || !LOCAL_APP) return;
+    const last = lastBackup();
+    const days = last ? (Date.now() - new Date(last).getTime()) / 864e5 : Infinity;
+    b.textContent = days > 7 ? "Respaldo · hace falta" : "Respaldo";
+    b.classList.toggle("primary", days > 7);
+  }
+  function renderBackup() {
+    const el = document.getElementById("backup");
+    el.hidden = !backupOpen;
+    if (!backupOpen) return;
+    const last = lastBackup();
+    el.innerHTML = `<div class="panel-head"><h2>Respaldo de tus datos</h2><button class="btn" data-act="backup-toggle">Cerrar</button></div>
+      <p class="hint">Tus datos viven solo en este navegador. ${LOCAL_APP
+        ? "Descarga un respaldo de vez en cuando y guárdalo en otro lugar (USB, Google Drive, correo)."
+        : "Para pasarlos a la versión local, copia el texto de la izquierda y pégalo en la versión local, en “Cargar datos”."}
+        ${last ? `Último respaldo: ${new Date(last).toLocaleString("es-CA")}.` : ""}</p>
+      <div class="bk-grid">
+        <div class="bk-col">
+          <span class="label">Sacar mis datos</span>
+          ${LOCAL_APP ? `<div class="actions"><button class="btn primary" data-act="bk-download">Descargar archivo de respaldo</button></div>` : ""}
+          <textarea id="bk-out" readonly aria-label="Tus datos en texto">${esc(backupJson())}</textarea>
+          <div class="actions"><button class="btn" data-act="bk-copy">Copiar texto</button><span class="small muted" id="bk-copy-status"></span></div>
+        </div>
+        <div class="bk-col">
+          <span class="label">Cargar datos (reemplaza todo lo actual)</span>
+          ${LOCAL_APP ? `<div class="actions"><button class="btn" data-act="bk-open-file">Abrir archivo de respaldo</button></div><input type="file" id="bk-file" accept=".json,application/json" hidden>` : ""}
+          <textarea id="bk-in" placeholder="Pega aquí el texto copiado de la otra versión" aria-label="Datos para cargar"></textarea>
+          <div class="actions"><button class="btn danger" data-act="bk-import">Cargar estos datos</button><span class="small muted" id="bk-in-status"></span></div>
+        </div>
+      </div>`;
+  }
+  function importText(text) {
+    const status = document.getElementById("bk-in-status");
+    let data;
+    try { const parsed = JSON.parse(text); data = parsed && parsed.data ? parsed.data : parsed; }
+    catch { if (status) status.textContent = "Ese texto no es un respaldo válido."; return false; }
+    if (!data || !Array.isArray(data.items) || !Array.isArray(data.machines) || !Array.isArray(data.projects)) {
+      if (status) status.textContent = "Al respaldo le faltan el inventario, las máquinas o los proyectos.";
+      return false;
+    }
+    state = normalize(data); openId = null; openItem = null; invFilter = "todos"; bundleOpen = false;
+    commit(true); renderBackup();
+    const st2 = document.getElementById("bk-in-status");
+    if (st2) st2.textContent = `Listo: ${state.items.length} materiales, ${state.machines.length} máquinas y ${state.projects.length} proyectos cargados.`;
+    return true;
+  }
+  document.addEventListener("change", (e) => {
+    if (e.target.id !== "bk-file") return;
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    f.text().then((t) => { importText(t); }).catch(() => { const st = document.getElementById("bk-in-status"); if (st) st.textContent = "No se pudo leer el archivo."; });
+    e.target.value = "";
+  });
+  document.addEventListener("click", (e) => {
+    const tb = e.target.closest("nav.tabs button");
+    if (tb) { tab = tb.dataset.tab; try { sessionStorage.setItem(KEY + ":tab", tab); } catch {} return render(); }
+    const btn = e.target.closest("[data-act]"); if (!btn) return;
+    const { act, id } = btn.dataset;
+    const p = btn.dataset.p && state.projects.find((x) => x.id === btn.dataset.p);
+    const proj = id && state.projects.find((x) => x.id === id);
+    switch (act) {
+      /* inventario */
+      case "inv-filter": invFilter = btn.dataset.k; return render();
+      case "item-toggle": openItem = openItem === id ? null : id; return render();
+      case "add-item": { const m = blankItem(btn.dataset.cat); state.items.push(m); openItem = m.id; invSearch = "";
+        if (invFilter !== "todos" && invFilter !== m.cat) invFilter = m.cat;
+        commit(true); const first = document.querySelector(`.item.open .form input:not([type=color]), .item.open .form select`); first?.focus(); return; }
+      case "dup-item": { const src = state.items.find((x) => x.id === id); if (!src) return;
+        const m = { ...src, id: uid(), stock: src.packQty, color: src.cat === "filamento" ? "" : src.color };
+        state.items.push(m); openItem = m.id; commit(true);
+        document.getElementById(src.cat === "filamento" ? `i-color-${m.id}` : `i-name-${m.id}`)?.focus(); return; }
+      case "del-item": {
+        const n = state.projects.filter((x) => allMaterials(x).some((mm) => mm.materialId === id)).length;
+        if (needsConfirm(btn, n ? `Se usa en ${n} proyecto${n === 1 ? "" : "s"} · clic otra vez` : "Clic otra vez para eliminar")) return;
+        state.items = state.items.filter((x) => x.id !== id);
+        state.projects.forEach((x) => {
+          x.materials = x.materials.filter((mm) => mm.materialId !== id);
+          x.steps.forEach((st) => (st.materials = st.materials.filter((mm) => mm.materialId !== id)));
+        });
+        openItem = null; return commit(true); }
+      case "bundle-open": bundleOpen = true; render(); document.getElementById("b-colors")?.focus(); return;
+      case "bundle-close": bundleOpen = false; return render();
+      case "bundle-add": {
+        const colors = bundleColors(); if (!colors.length) { document.getElementById("b-colors").focus(); return; }
+        const type = document.getElementById("b-type").value, brand = document.getElementById("b-brand").value.trim();
+        const price = num(document.getElementById("b-price").value), grams = num(document.getElementById("b-grams").value) || 1000;
+        const per = Math.round((price / colors.length) * 100) / 100;
+        colors.forEach((c) => state.items.push(mk("filamento", { type, color: c, hex: guessHex(c), brand: brand || `Bundle ${colors.length} colores`, packQty: grams, packPrice: per, stock: grams })));
+        bundleOpen = false; invFilter = "filamento"; return commit(true); }
+
+      /* máquinas */
+      case "add-mac": state.machines.push({ id: uid(), name: "Nueva máquina", kind: "3d", watts: 100, price: 0, lifeHours: 3000, repairs: [] }); return commit(true);
+      case "del-mac": {
+        const n = state.projects.filter((x) => x.steps.some((t) => t.machineId === id)).length;
+        if (needsConfirm(btn, n ? `Usada en ${n} · ¿eliminar?` : "¿Eliminar?")) return;
+        state.machines = state.machines.filter((m) => m.id !== id);
+        state.projects.forEach((x) => (x.steps = x.steps.filter((t) => t.machineId !== id)));
+        return commit(true); }
+
+      /* proyectos */
+      case "toggle": openId = openId === id ? null : id; return render();
+      case "add-proj": { const nid = uid();
+        state.projects.push(newProject({ id: nid, kind: btn.dataset.kind || "venta", name: btn.dataset.kind === "cotizacion" ? "Nuevo producto" : "Nuevo proyecto" }));
+        openId = nid; commit(true); document.getElementById(`p-name-${nid}`)?.select(); return; }
+      case "del-proj": if (needsConfirm(btn, "Clic otra vez para eliminar")) return;
+        state.projects = state.projects.filter((x) => x.id !== id); openId = null; return commit(true);
+      case "add-line": { if (!p) return;
+        const step = btn.dataset.step !== undefined ? p.steps[+btn.dataset.step] : null;
+        if (btn.dataset.list === "materials") {
+          if (!state.items.length) return;
+          const kind = step ? state.machines.find((m) => m.id === step.machineId)?.kind : "";
+          const pref = PREFERRED[kind] || [];
+          const first = pref.map((c) => state.items.find((it) => it.cat === c)).find(Boolean) || state.items[0];
+          (step || p).materials.push({ materialId: first.id, qty: 0 });
+          commit(true);
+          const s = step ? btn.dataset.step : "g", i = (step || p).materials.length - 1;
+          document.getElementById(`pm-${p.id}-${s}-${i}`)?.focus();
+          return;
+        }
+        if (btn.dataset.list === "extras") p.extras.push({ label: "", amount: 0 });
+        if (btn.dataset.list === "labor") { p.labor.push({ label: "", minutes: 0, perPiece: false, kind: "taller" }); commit(true); document.getElementById(`pl-${p.id}-${p.labor.length - 1}`)?.focus(); return; }
+        return commit(true); }
+      case "to-sale": { if (!proj) return;
+        proj.kind = "venta"; proj.date = today();
+        if (!proj.salePrice) proj.salePrice = Math.round(pricing0(proj).sug * Math.max(1, proj.pieces) * 100) / 100;
+        tab = "projects"; try { sessionStorage.setItem(KEY + ":tab", tab); } catch {}
+        return commit(true); }
+      case "ask-prices": if (proj) askPrices(proj, btn); return;
+      case "mic": return toggleMic(id || null);
+      case "cmd-go": return interpret(id || null);
+      case "cmd-apply": return applyPending();
+      case "cmd-cancel": { const pid = pending?.pid ?? null; pending = null; const pv = $id(slotIds(pid).preview); if (pv) pv.innerHTML = ""; setStatus("", "", pid); return; }
+      case "add-repair": { const c = state.machines.find((x) => x.id === id); if (!c) return;
+        c.repairs.push({ label: "", date: today(), amount: 0 }); commit(true);
+        document.getElementById(`r-l-${c.id}-${c.repairs.length - 1}`)?.focus(); return; }
+      case "del-repair": { const c = state.machines.find((x) => x.id === id); if (!c) return;
+        c.repairs.splice(+btn.dataset.i, 1); return commit(true); }
+      case "del-line": { if (!p) return;
+        const owner = btn.dataset.step !== undefined ? p.steps[+btn.dataset.step] : p;
+        owner[btn.dataset.list].splice(+btn.dataset.i, 1); return commit(true); }
+      case "add-step": { if (!p) return;
+        const mac = state.machines.find((m) => m.kind === btn.dataset.kind); if (!mac) return;
+        const pref = PREFERRED[mac.kind] || [];
+        const first = pref.map((c) => state.items.find((it) => it.cat === c)).find(Boolean);
+        p.steps.push({ machineId: mac.id, minutes: 0, materials: first && !p.deducted ? [{ materialId: first.id, qty: 0 }] : [] });
+        commit(true);
+        document.getElementById(`ph-${p.id}-${p.steps.length - 1}`)?.focus();
+        return; }
+      case "del-step": { if (!p) return;
+        const st = p.steps[+btn.dataset.step];
+        if (st?.materials.length && needsConfirm(btn, "¿Quitar proceso?")) return;
+        if (p.deducted && st?.materials.length) return;
+        p.steps.splice(+btn.dataset.step, 1); return commit(true); }
+      case "deduct": if (!proj) return;
+        proj.deducted = allMaterials(proj).map((x) => ({ ...x }));
+        proj.deducted.forEach((x) => { const m = state.items.find((it) => it.id === x.materialId); if (m) m.stock = Math.max(0, Math.round((m.stock - x.qty) * 100) / 100); });
+        return commit(true);
+      case "restock": if (!proj || !proj.deducted) return;
+        proj.deducted.forEach((x) => { const m = state.items.find((it) => it.id === x.materialId); if (m) m.stock = Math.round((m.stock + x.qty) * 100) / 100; });
+        proj.deducted = null; return commit(true);
+
+      case "backup-toggle": backupOpen = !backupOpen; renderBackup(); return;
+      case "bk-copy": {
+        const ta = document.getElementById("bk-out"), st = document.getElementById("bk-copy-status");
+        ta.focus(); ta.select();
+        const done = () => { if (st) st.textContent = "Copiado."; markBackup(); };
+        const manual = () => { if (st) st.textContent = "Ya está seleccionado: cópialo con Cmd+C (o Ctrl+C)."; };
+        if (navigator.clipboard?.writeText) navigator.clipboard.writeText(ta.value).then(done, () => { try { document.execCommand("copy") ? done() : manual(); } catch { manual(); } });
+        else { try { document.execCommand("copy") ? done() : manual(); } catch { manual(); } }
+        return; }
+      case "bk-download": {
+        const blob = new Blob([backupJson()], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `respaldo-costos-taller-${today()}.json`;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+        markBackup(); renderBackup(); return; }
+      case "bk-open-file": document.getElementById("bk-file")?.click(); return;
+      case "bk-import": {
+        const text = (document.getElementById("bk-in")?.value || "").trim();
+        if (!text) { const st = document.getElementById("bk-in-status"); if (st) st.textContent = "Pega primero el texto del respaldo."; return; }
+        if (needsConfirm(btn, "Clic otra vez: reemplaza todo")) return;
+        importText(text); return; }
+      case "reset": if (needsConfirm(btn, "Clic otra vez: se borra todo lo que escribiste")) return;
+        state = normalize(sample()); openId = null; openItem = null; invFilter = "todos"; bundleOpen = false; return commit(true);
+    }
+  });
+
+  /* ───────── Claude: asistente por voz y precios ───────── */
+  let sampleFn = null, dict = null, pending = null, busy = false, micSlot = null;
+  document.body.classList.add("no-ai");
+  // Un "slot" es un lugar con micrófono: el recuadro general (pid null) o el de un proyecto
+  const slotIds = (pid) => pid
+    ? { box: `pcmd-${pid}`, status: `pcmd-status-${pid}`, preview: `pcmd-preview-${pid}`, go: `pcmd-go-${pid}`, mic: `pmic-${pid}`, label: `pmic-label-${pid}` }
+    : { box: "cmd", status: "cmd-status", preview: "cmd-preview", go: "cmd-go", mic: "mic-btn", label: "mic-label" };
+  const $id = (id) => document.getElementById(id);
+  const setStatus = (t, cls = "", pid = null) => { const el = $id(slotIds(pid).status); if (!el) return; el.className = `small ${cls || "muted"}`; el.textContent = t; };
+  const errCopy = (e) => ({
+    not_granted: "No diste permiso para usar Claude en esta página. Puedes activarlo en el menú de permisos de la página.",
+    rate_limited: "Demasiadas solicitudes seguidas. Espera un momento y vuelve a intentar.",
+    cancelled: "Cancelado.",
+    invalid_json: "Claude respondió en un formato que no pude leer. Intenta decirlo de otra forma.",
+  }[e?.code] || "No se pudo completar. Intenta de nuevo en un momento.");
+
+  (async () => {
+    if (!window.claude?.use) return;
+    try { sampleFn = await window.claude.use("sample"); } catch { sampleFn = null; }
+    if (sampleFn) document.body.classList.remove("no-ai");
+    try { dict = await window.claude.use("dictation"); } catch { dict = null; }
+    if (!dict) return;
+    document.body.classList.add("has-mic");
+    let base = "", finals = "";
+    dict.onState(({ state: st, reason }) => {
+      if (!micSlot) return;
+      const ids = slotIds(micSlot.pid), btn = $id(ids.mic), box = $id(ids.box);
+      const on = st === "listening" || st === "starting";
+      if (btn) { btn.classList.toggle("on", on); btn.setAttribute("aria-pressed", String(on)); }
+      const label = $id(ids.label);
+      if (label) label.textContent = st === "starting" ? "Abriendo…" : on ? "Detener" : st === "finishing" ? "Terminando…" : "Dictar";
+      if (st === "starting") { base = (box?.value || "").trim(); finals = ""; }
+      if (st === "listening") setStatus("Escuchando… di los datos y presiona Detener.", "", micSlot.pid);
+      if (st === "idle") {
+        const pid = micSlot.pid; micSlot = null;
+        if (reason === "not_granted" || reason === "unavailable") { document.body.classList.remove("has-mic"); setStatus("El dictado no está disponible aquí; puedes escribir el texto.", "", pid); return; }
+        if ((reason === "stopped" || reason === "viewer_stopped") && finals.trim()) interpret(pid);
+        else setStatus("", "", pid);
+      }
+    });
+    const write = (t) => { const box = micSlot && $id(slotIds(micSlot.pid).box); if (box) box.value = t; };
+    dict.onPartial(({ text }) => write([base, finals, text].filter(Boolean).join(" ")));
+    dict.onFinal(({ text }) => { finals = [finals, text].filter(Boolean).join(" "); write([base, finals].filter(Boolean).join(" ")); });
+  })();
+
+  function toggleMic(pid) {
+    if (!dict) return;
+    if (micSlot) { const same = micSlot.pid === pid; dict.stop().catch(() => {}); if (same) return; }
+    micSlot = { pid };
+    dict.start({ language: "es" }).catch((e) => {
+      if (e?.code === "not_granted" || e?.code === "unavailable") { document.body.classList.remove("has-mic"); setStatus("El dictado no está disponible; puedes escribir el texto.", "", pid); }
+      else if (e?.code !== "stopped" && e?.code !== "dismissed") setStatus("No se pudo iniciar el dictado. Intenta otra vez.", "", pid);
+    });
+  }
+
+  const OPS_SPEC = `Operaciones permitidas (usa solo estas, con estos campos; cantidades en la unidad del material; tiempos en minutos):
+- {"op":"crear_proyecto","ref":"p1","tipo":"venta"|"cotizacion","nombre":"...","cliente":"...","fecha":"AAAA-MM-DD","piezas":n,"precio_venta":total_CAD,"margen":porcentaje}
+- {"op":"editar_proyecto","proyecto":ID,"nombre"?,"cliente"?,"fecha"?,"piezas"?,"precio_venta"?,"margen"?,"notas"?}
+- {"op":"agregar_proceso","proyecto":ID,"maquina_id":"...","minutos":n,"materiales":[{"material_id":"...","cantidad":n}]}
+- {"op":"agregar_material","proyecto":ID,"material_id":"...","cantidad":n,"maquina_id"?:"..."}  (con maquina_id se agrega al proceso de esa máquina; sin ella va a "materiales sin máquina")
+- {"op":"agregar_trabajo","proyecto":ID,"concepto":"...","minutos":n,"por_pieza":true|false,"tipo":"taller"|"diseno"}  (diseno = modificar o diseñar archivos, preparar arte; taller = lijar, pintar, ensamblar, empacar, etc.)
+- {"op":"agregar_otro_costo","proyecto":ID,"concepto":"...","monto":CAD}
+- {"op":"agregar_referencia","proyecto":ID,"fuente":"Etsy|Amazon|...","descripcion":"...","precio":CAD_por_pieza}
+- {"op":"agregar_inventario","ref":"m1","categoria":"filamento"|"blank"|"madera"|"tinta"|"otro","tipo"?:"PLA|PETG|Basswood...","color"?,"nombre"?,"marca"?,"medida"?,"grosor_mm"?,"unidad"?:"g|ml|pieza|hoja|unidad","cantidad_compra":n,"precio":CAD,"existencia"?:n}
+- {"op":"editar_inventario","material_id":"...","precio"?,"cantidad_compra"?,"existencia"?,"nombre"?,"color"?,"marca"?}
+- {"op":"editar_maquina","maquina_id":"...","precio_compra"?,"watts"?,"vida_util_horas"?}
+- {"op":"agregar_reparacion","maquina_id":"...","concepto":"...","monto":CAD,"fecha"?}
+- {"op":"tarifas","luz_kwh"?:n,"mano_obra_hora"?:n,"diseno_hora"?:n}
+ID de proyecto: un id existente, el "ref" de un proyecto que creas en esta misma lista, o "abierto" para el proyecto que está abierto en pantalla.
+material_id: un id del inventario o el "ref" de un material que creas en esta lista. Filamento: 1 rollo = 1000 g salvo que diga otra cosa. Bundle de N rollos: crea un material por color con precio = total ÷ N.
+Convierte horas a minutos ("2 horas y media" = 150). Si dice "por pieza" o "cada una", usa por_pieza true.`;
+
+  async function interpret(pid = null) {
+    const ids = slotIds(pid);
+    const text = ($id(ids.box)?.value || "").trim();
+    if (!text) { setStatus("Escribe o dicta lo que quieres registrar.", "", pid); return; }
+    if (!sampleFn || busy) return;
+    busy = true; if ($id(ids.go)) $id(ids.go).disabled = true;
+    setStatus("Pensando…", "", pid);
+    const target = pid ? state.projects.find((p) => p.id === pid) : null;
+    const focus = target ? target.id : openId;
+    const ctx = {
+      hoy: today(),
+      proyecto_abierto: focus ? { id: focus, nombre: state.projects.find((p) => p.id === focus)?.name, tipo: state.projects.find((p) => p.id === focus)?.kind } : null,
+      pestana_actual: tab === "quotes" ? "cotizar" : tab,
+      inventario: state.items.map((m) => ({ id: m.id, nombre: itemName(m), categoria: m.cat, unidad: m.unit, precio: m.packPrice, cantidad_compra: m.packQty, existencia: m.stock })),
+      maquinas: state.machines.map((m) => ({ id: m.id, nombre: m.name, tipo: m.kind })),
+      proyectos: state.projects.slice(-40).map((p) => ({ id: p.id, nombre: p.name, tipo: p.kind, cliente: p.client, fecha: p.date })),
+      tarifas: { luz_kwh: state.kwhRate, mano_obra_hora: state.laborRate, diseno_hora: state.designRate },
+    };
+    const prompt = `Eres el asistente de un taller en Edmonton (Canadá) que hace impresión 3D, impresión UV y corte láser. Precios en CAD.
+Convierte lo que dijo el dueño en operaciones para su app de costos. Si dice "nuevo producto", "cotizar" o "cuánto debería cobrar", el proyecto es tipo "cotizacion"; si dice que lo vendió, "venta".
+Si menciona un material que no está en el inventario, créalo con agregar_inventario solo si dio su precio; si no, usa el más parecido y dilo en "dudas".
+${target ? `IMPORTANTE: el dueño está dictando DENTRO del ${target.kind === "cotizacion" ? "producto a cotizar" : "proyecto"} “${target.name}”. Todo lo que diga se refiere a ese proyecto: usa "proyecto":"abierto" y NO crees proyectos nuevos. Si da nombre, cliente, piezas o precio, usa editar_proyecto.` : ""}
+
+${OPS_SPEC}
+
+Datos actuales de la app:
+${JSON.stringify(ctx)}
+
+Lo que dijo:
+"""${text}"""
+
+Responde solo con JSON: {"resumen":"una frase en español de lo que vas a hacer","operaciones":[...],"dudas":["cosas que supusiste o que faltan"]}`;
+    try {
+      const out = await sampleFn.json(prompt, { modelTier: "default" });
+      pending = out && Array.isArray(out.operaciones) ? { ...out, pid, focus } : null;
+      if (!pending || !pending.operaciones.length) { pending = null; setStatus("No encontré nada que registrar. Intenta con más detalle (qué, cuánto, en qué máquina).", "neg", pid); return; }
+      showPreview();
+    } catch (e) { setStatus(errCopy(e), "neg", pid); }
+    finally { busy = false; if ($id(ids.go)) $id(ids.go).disabled = false; }
+  }
+
+  function refName(map, id, kind) {
+    if (map[id]) return map[id];
+    if (kind === "p") { if (id === "abierto") return state.projects.find((p) => p.id === (pending?.focus || openId))?.name || "proyecto abierto"; return state.projects.find((p) => p.id === id)?.name || id; }
+    if (kind === "m") { const m = state.items.find((x) => x.id === id); return m ? itemName(m) : id; }
+    if (kind === "c") return state.machines.find((x) => x.id === id)?.name || id;
+    return id;
+  }
+  function describe(ops) {
+    const pn = {}, mn = {};
+    ops.forEach((o) => { if (o.op === "crear_proyecto" && o.ref) pn[o.ref] = o.nombre; if (o.op === "agregar_inventario" && o.ref) mn[o.ref] = [o.tipo, o.color, o.nombre].filter(Boolean).join(" ") || "material nuevo"; });
+    const P = (id) => refName(pn, id, "p"), M = (id) => refName(mn, id, "m"), C = (id) => refName({}, id, "c");
+    const mins = (n) => hm(num(n));
+    return ops.map((o) => {
+      switch (o.op) {
+        case "crear_proyecto": return `Crear ${o.tipo === "cotizacion" ? "producto a cotizar" : "proyecto vendido"} “${o.nombre}”${o.cliente ? ` para ${o.cliente}` : ""}${o.piezas ? ` · ${o.piezas} piezas` : ""}${o.precio_venta ? ` · venta ${money(num(o.precio_venta))}` : ""}`;
+        case "editar_proyecto": return `Cambiar en “${P(o.proyecto)}”: ${Object.entries(o).filter(([k]) => !["op", "proyecto"].includes(k)).map(([k, v]) => `${k.replace("_", " ")} = ${v}`).join(", ")}`;
+        case "agregar_proceso": return `“${P(o.proyecto)}”: ${C(o.maquina_id)} ${mins(o.minutos)}${(o.materiales || []).length ? " con " + o.materiales.map((x) => `${x.cantidad} ${M(x.material_id)}`).join(", ") : ""}`;
+        case "agregar_material": return `“${P(o.proyecto)}”: agregar ${o.cantidad} de ${M(o.material_id)}${o.maquina_id ? ` en ${C(o.maquina_id)}` : ""}`;
+        case "agregar_trabajo": return `“${P(o.proyecto)}”: ${o.tipo === "diseno" ? "diseño" : "mano de obra"} “${o.concepto}” ${mins(o.minutos)}${o.por_pieza ? " por pieza" : ""}`;
+        case "agregar_otro_costo": return `“${P(o.proyecto)}”: otro costo “${o.concepto}” ${money(num(o.monto))}`;
+        case "agregar_referencia": return `“${P(o.proyecto)}”: precio de referencia ${o.fuente || ""} ${money(num(o.precio))}${o.descripcion ? ` (${o.descripcion})` : ""}`;
+        case "agregar_inventario": return `Inventario: agregar ${[o.tipo, o.color, o.nombre, o.medida].filter(Boolean).join(" ")} · ${o.cantidad_compra} ${o.unidad || CATS[o.categoria]?.unit || ""} por ${money(num(o.precio))}`;
+        case "editar_inventario": return `Inventario: cambiar ${M(o.material_id)} → ${Object.entries(o).filter(([k]) => !["op", "material_id"].includes(k)).map(([k, v]) => `${k.replace("_", " ")} ${v}`).join(", ")}`;
+        case "editar_maquina": return `Máquina ${C(o.maquina_id)} → ${Object.entries(o).filter(([k]) => !["op", "maquina_id"].includes(k)).map(([k, v]) => `${k.replace(/_/g, " ")} ${v}`).join(", ")}`;
+        case "agregar_reparacion": return `Reparación en ${C(o.maquina_id)}: “${o.concepto}” ${money(num(o.monto))}`;
+        case "tarifas": return `Tarifas: ${o.luz_kwh !== undefined ? `luz ${o.luz_kwh}/kWh ` : ""}${o.mano_obra_hora !== undefined ? `taller ${money(num(o.mano_obra_hora))}/h ` : ""}${o.diseno_hora !== undefined ? `diseño ${money(num(o.diseno_hora))}/h` : ""}`;
+        default: return `(no reconocida: ${o.op})`;
+      }
+    });
+  }
+  function showPreview() {
+    const lines = describe(pending.operaciones);
+    const dudas = (pending.dudas || []).filter(Boolean);
+    setStatus(pending.resumen || "Esto es lo que entendí:", "", pending.pid);
+    const box = $id(slotIds(pending.pid).preview); if (!box) return;
+    box.innerHTML = `<div class="preview">
+      <ol>${lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ol>
+      ${dudas.length ? `<div class="badge warn" style="display:block">Supuse o falta: ${esc(dudas.join(" · "))}</div>` : ""}
+      <div class="actions"><button class="btn primary" data-act="cmd-apply">Guardar estos cambios</button><button class="btn" data-act="cmd-cancel">Descartar</button></div>
+    </div>`;
+  }
+
+  function applyPending() {
+    if (!pending) return;
+    const ops = pending.operaciones, pid = pending.pid, focus = pending.focus; pending = null;
+    const pRefs = {}, mRefs = {}, skipped = [];
+    let lastProject = null, touchedInv = false, touchedMac = false;
+    const proj = (id) => { const real = id === "abierto" ? focus : pRefs[id] || id; return state.projects.find((p) => p.id === real); };
+    const matId = (id) => { const real = mRefs[id] || id; return state.items.some((m) => m.id === real) ? real : null; };
+    const mac = (id) => state.machines.find((m) => m.id === id);
+    const n = (v, d = 0) => (v === undefined || v === null || v === "" ? d : num(v));
+    ops.forEach((o, idx) => {
+      const fail = (why) => skipped.push(`${idx + 1}: ${why}`);
+      switch (o.op) {
+        case "crear_proyecto": {
+          const p = newProject({ kind: o.tipo === "cotizacion" ? "cotizacion" : "venta", name: o.nombre || "Nuevo proyecto", client: o.cliente || "",
+            date: /^\d{4}-\d{2}-\d{2}$/.test(o.fecha || "") ? o.fecha : today(), pieces: Math.max(1, Math.round(n(o.piezas, 1))), salePrice: n(o.precio_venta), marginPct: n(o.margen, 50) });
+          state.projects.push(p); if (o.ref) pRefs[o.ref] = p.id; lastProject = p; return; }
+        case "editar_proyecto": { const p = proj(o.proyecto); if (!p) return fail("proyecto no encontrado");
+          if (o.nombre !== undefined) p.name = o.nombre; if (o.cliente !== undefined) p.client = o.cliente;
+          if (/^\d{4}-\d{2}-\d{2}$/.test(o.fecha || "")) p.date = o.fecha; if (o.piezas !== undefined) p.pieces = Math.max(1, Math.round(n(o.piezas, 1)));
+          if (o.precio_venta !== undefined) p.salePrice = n(o.precio_venta); if (o.margen !== undefined) p.marginPct = n(o.margen);
+          if (o.notas !== undefined) p.notes = [p.notes, o.notas].filter(Boolean).join("\n"); lastProject = p; return; }
+        case "agregar_proceso": { const p = proj(o.proyecto); if (!p) return fail("proyecto no encontrado"); if (!mac(o.maquina_id)) return fail("máquina no encontrada");
+          p.steps.push({ machineId: o.maquina_id, minutes: Math.round(n(o.minutos)), materials: (o.materiales || []).map((x) => ({ materialId: matId(x.material_id), qty: n(x.cantidad) })).filter((x) => x.materialId) });
+          lastProject = p; return; }
+        case "agregar_material": { const p = proj(o.proyecto); if (!p) return fail("proyecto no encontrado"); const id = matId(o.material_id); if (!id) return fail("material no encontrado");
+          let owner = p;
+          if (o.maquina_id && mac(o.maquina_id)) { owner = p.steps.find((s) => s.machineId === o.maquina_id); if (!owner) { owner = { machineId: o.maquina_id, minutes: 0, materials: [] }; p.steps.push(owner); } }
+          owner.materials.push({ materialId: id, qty: n(o.cantidad) }); lastProject = p; return; }
+        case "agregar_trabajo": { const p = proj(o.proyecto); if (!p) return fail("proyecto no encontrado");
+          p.labor.push({ label: o.concepto || "Trabajo", minutes: Math.round(n(o.minutos)), perPiece: !!o.por_pieza, kind: o.tipo === "diseno" ? "diseno" : "taller" }); lastProject = p; return; }
+        case "agregar_otro_costo": { const p = proj(o.proyecto); if (!p) return fail("proyecto no encontrado");
+          p.extras.push({ label: o.concepto || "", amount: n(o.monto) }); lastProject = p; return; }
+        case "agregar_referencia": { const p = proj(o.proyecto); if (!p) return fail("proyecto no encontrado");
+          p.refs.push({ source: o.fuente || "", title: o.descripcion || "", price: n(o.precio) }); lastProject = p; return; }
+        case "agregar_inventario": { const cat = CATS[o.categoria] ? o.categoria : "otro";
+          const m = mk(cat, { type: o.tipo || (cat === "filamento" ? "PLA" : ""), color: o.color || "", hex: cat === "filamento" ? guessHex(o.color || "") : "#9AA4AE", name: o.nombre || "", brand: o.marca || "", size: o.medida || "",
+            thickness: o.grosor_mm ? String(o.grosor_mm) : "", unit: UNITS.includes(o.unidad) ? o.unidad : CATS[cat].unit, packQty: n(o.cantidad_compra, cat === "filamento" ? 1000 : 1), packPrice: n(o.precio) });
+          m.stock = o.existencia !== undefined ? n(o.existencia) : m.packQty;
+          state.items.push(m); if (o.ref) mRefs[o.ref] = m.id; touchedInv = true; return; }
+        case "editar_inventario": { const id = matId(o.material_id); const m = state.items.find((x) => x.id === id); if (!m) return fail("material no encontrado");
+          if (o.precio !== undefined) m.packPrice = n(o.precio); if (o.cantidad_compra !== undefined) m.packQty = n(o.cantidad_compra);
+          if (o.existencia !== undefined) m.stock = n(o.existencia); if (o.nombre !== undefined) m.name = o.nombre;
+          if (o.color !== undefined) { m.color = o.color; m.hex = guessHex(o.color); } if (o.marca !== undefined) m.brand = o.marca; touchedInv = true; return; }
+        case "editar_maquina": { const c = mac(o.maquina_id); if (!c) return fail("máquina no encontrada");
+          if (o.precio_compra !== undefined) c.price = n(o.precio_compra); if (o.watts !== undefined) c.watts = n(o.watts);
+          if (o.vida_util_horas !== undefined) c.lifeHours = n(o.vida_util_horas); touchedMac = true; return; }
+        case "agregar_reparacion": { const c = mac(o.maquina_id); if (!c) return fail("máquina no encontrada");
+          c.repairs.push({ label: o.concepto || "", date: /^\d{4}-\d{2}-\d{2}$/.test(o.fecha || "") ? o.fecha : today(), amount: n(o.monto) }); touchedMac = true; return; }
+        case "tarifas": if (o.luz_kwh !== undefined) state.kwhRate = n(o.luz_kwh); if (o.mano_obra_hora !== undefined) state.laborRate = n(o.mano_obra_hora); if (o.diseno_hora !== undefined) state.designRate = n(o.diseno_hora); touchedMac = true; return;
+        default: return fail(`operación desconocida “${o.op}”`);
+      }
+    });
+    if (lastProject) { openId = lastProject.id; tab = lastProject.kind === "cotizacion" ? "quotes" : "projects"; }
+    else if (touchedInv) tab = "inventory"; else if (touchedMac) tab = "machines";
+    try { sessionStorage.setItem(KEY + ":tab", tab); } catch {}
+    if (pid && state.projects.some((p) => p.id === pid)) openId = pid;
+    commit(true);
+    const ids = slotIds(pid);
+    if ($id(ids.box)) $id(ids.box).value = "";
+    if ($id(ids.preview)) $id(ids.preview).innerHTML = "";
+    const done = ops.length - skipped.length;
+    setStatus(`Guardado: ${done} cambio${done === 1 ? "" : "s"}.${skipped.length ? ` No se aplicaron: ${skipped.join("; ")}.` : ""}`, skipped.length ? "neg" : "ok-text", openId === pid ? pid : null);
+  }
+
+  async function askPrices(p, btn) {
+    if (!sampleFn || busy) return;
+    busy = true; btn.disabled = true;
+    const st = () => document.getElementById(`ask-status-${p.id}`);
+    if (st()) st().textContent = "Pensando… puede tardar hasta un minuto.";
+    const mats = itemById(), macs = macById();
+    const desc = {
+      producto: p.name, notas: p.notes, piezas: p.pieces,
+      procesos: p.steps.map((s) => ({ maquina: macs.get(s.machineId)?.name, tipo: MACHINE_KINDS[macs.get(s.machineId)?.kind], minutos: s.minutes, materiales: s.materials.map((x) => `${x.qty} ${mats.get(x.materialId)?.unit || ""} ${itemName(mats.get(x.materialId))}`) })),
+      otros_materiales: p.materials.map((x) => `${x.qty} ${mats.get(x.materialId)?.unit || ""} ${itemName(mats.get(x.materialId))}`),
+      costo_por_pieza_CAD: Math.round(pricing0(p).cpp * 100) / 100,
+    };
+    const prompt = `Un taller pequeño en Edmonton, Alberta (Canadá) quiere ponerle precio a este producto. Estima, con lo que sabes del mercado, rangos de precio de venta POR PIEZA en dólares canadienses para productos comparables en distintos canales (por ejemplo Etsy Canadá, Amazon.ca, Facebook Marketplace local, ferias/markets locales, tiendas de regalos). No tienes acceso a internet: son estimaciones generales, no precios en vivo.
+
+Producto:
+${JSON.stringify(desc)}
+
+Responde solo con JSON: {"rangos":[{"fuente":"Etsy Canadá","descripcion":"qué tipo de producto comparable","precio_min":n,"precio_max":n}],"consejo":"una o dos frases en español sobre cómo posicionar el precio"}. Entre 3 y 5 rangos.`;
+    try {
+      const out = await sampleFn.json(prompt, { modelTier: "default" });
+      const rangos = Array.isArray(out?.rangos) ? out.rangos : [];
+      rangos.forEach((r) => {
+        const lo = num(r.precio_min), hi = num(r.precio_max) || lo;
+        if (!(hi > 0)) return;
+        p.refs.push({ source: `${r.fuente || "Mercado"} · estimado por Claude`, title: `${r.descripcion || ""} (${money(lo)}–${money(hi)})`, price: Math.round(((lo + hi) / 2) * 100) / 100 });
+      });
+      commit(true);
+      if (st()) st().textContent = rangos.length
+        ? `Claude agregó ${rangos.length} rangos estimados (no son precios en vivo; compáralos con lo que veas en línea). ${out.consejo || ""}`
+        : "Claude no devolvió rangos. Intenta agregar más detalle en el nombre o las notas.";
+    } catch (e) { if (st()) st().textContent = errCopy(e); }
+    finally { busy = false; const b = document.querySelector(`[data-act="ask-prices"][data-id="${p.id}"]`); if (b) b.disabled = false; }
+  }
+
+  if (EMBED) {
+    document.getElementById("view").innerHTML = '<div class="empty">Cargando tus datos…</div>';
+    window.addEventListener("message", (e) => {
+      if (e.origin !== location.origin || e.source !== window.parent) return;
+      const m = e.data || {};
+      if (m.type !== "jtp-costos:init") return;
+      if (m.ok) {
+        state = m.data ? normalize(fromAny(m.data)) : normalize(sample());
+        cloudReady = true;
+        if (!m.data) persist();
+      }
+      render(); updateBackupBtn();
+    });
+    toParent({ type: "jtp-costos:ready" });
+  } else {
+    render();
+    updateBackupBtn();
+  }
+})();
+</script>
+
+</body></html>
