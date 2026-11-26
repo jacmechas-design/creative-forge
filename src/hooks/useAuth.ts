@@ -29,7 +29,7 @@ export function useAuth() {
       .select("role")
       .eq("user_id", uid)
       .then(({ data }) => {
-        if (alive) setRoles(((data ?? []) as { role: string }[]).map((r) => r.role));
+        if (alive) setRoles((data ?? []).map((r) => r.role));
       });
     return () => {
       alive = false;
@@ -37,14 +37,13 @@ export function useAuth() {
   }, [uid]);
 
   const user: User | null = session?.user ?? null;
-  const isOwner = user?.email?.toLowerCase() === "jptproducts1946@gmail.com";
 
   return {
     session,
     user,
     roles,
-    isAdmin: isOwner || roles.includes("admin"),
-    isStaff: isOwner || roles.length > 0,
+    isAdmin: roles.includes("admin"),
+    isStaff: roles.includes("admin") || roles.includes("staff"),
     loading,
   };
 }

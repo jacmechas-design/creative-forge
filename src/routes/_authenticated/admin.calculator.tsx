@@ -5,6 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { calculateCosts, DEFAULT_COST_INPUTS, type CostInputs, type Process, type FilamentUnit } from "@/lib/manufacturing-cost";
 import { downloadCsv } from "@/components/admin/kit";
+import { useAuth } from "@/hooks/useAuth";
+import { ManufacturingAssistant } from "@/components/admin/manufacturing-assistant";
+import { applyRecommendation } from "@/lib/manufacturing-recommendation";
 
 export const Route = createFileRoute("/_authenticated/admin/calculator")({
   head: () => ({ meta: [
@@ -25,6 +28,7 @@ function Group({ title, icon, children }: { title: string; icon: ReactNode; chil
 }
 
 function PriceCalculator() {
+  const { isAdmin } = useAuth();
   const [process, setProcess] = useState<Process>("3d");
   const [unit, setUnit] = useState<FilamentUnit>("grams");
   const [values, setValues] = useState<CostInputs>({ ...DEFAULT_COST_INPUTS });
@@ -55,6 +59,10 @@ function PriceCalculator() {
     </header>
     <div className="mb-6 flex items-start gap-2 border-l-2 border-primary bg-muted/60 p-3 text-sm text-muted-foreground"><Info className="mt-0.5 size-4 shrink-0" />Valores iniciales de ejemplo; no son tus tarifas reales. Electricidad estimada según potencia promedio, no medida por un sensor. Todos los importes se introducen en CAD.</div>
     <div className="mb-6 grid grid-cols-3 gap-2" role="group" aria-label="Proceso de fabricación">{processes.map(p => <Button key={p.id} variant={process === p.id ? "default" : "outline"} aria-pressed={process === p.id} onClick={() => setProcess(p.id)} className="h-auto min-h-14 flex-col whitespace-normal px-2 py-3 sm:flex-row"><p.icon />{p.label}</Button>)}</div>
+    {isAdmin && <ManufacturingAssistant quantity={values.quantity} onApply={(recommendation, quantity) => {
+      const next = applyRecommendation(values, recommendation, quantity);
+      setValues(next); setProcess(recommendation.process); setUnit("grams"); setName(recommendation.productName);
+    }} />}
     <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
       <div className="min-w-0">
         <section className="pb-6"><div className="grid gap-4 sm:grid-cols-2"><label className="grid gap-1.5 text-sm"><span className="text-muted-foreground">Nombre del producto</span><Input value={name} onChange={e => setName(e.target.value)} placeholder="Nombre" className="h-10 rounded-md" /></label>{field("quantity", "Unidades producidas en el lote", "1")}</div><p className="mt-3 text-xs text-muted-foreground">Materiales, tiempo y trabajo: totales del lote. Objeto base y embalaje: por unidad.</p></section>

@@ -10,3 +10,4 @@
 <!-- LOVABLE:END -->
 
 - Keep manufacturing pricing in a pure browser-safe calculation module with numeric tests; the staff calculator uses batch totals and CAD to separate internal costs from customer checkout pricing.
+- Manufacturing AI uses an authenticated server function with a database-backed admin role check; validate structured suggestions and apply consumption estimates only by explicit user action, preserving business tariffs and pricing formulas.
