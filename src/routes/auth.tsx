@@ -28,7 +28,7 @@ export const Route = createFileRoute("/auth")({
 function AuthPage() {
   const navigate = useNavigate();
   const { session } = useAuth();
-  const [mode, setMode] = useState<"in" | "up">("in");
+  const [mode, setMode] = useState<"link" | "in" | "up">("link");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
@@ -47,15 +47,31 @@ function AuthPage() {
     setErr(null);
     setMsg(null);
     try {
-      if (mode === "in") {
+      if (mode === "link") {
+        // Passwordless: Supabase emails a one-time sign-in link. Only the owner's email may create an account this way.
+        const isOwnerEmail = email.toLowerCase().trim() === "jptproducts1946@gmail.com";
+        const { error } = await supabase.auth.signInWithOtp({
+          email: email.trim(),
+          options: {
+            emailRedirectTo: `${window.location.origin}/auth`,
+            shouldCreateUser: isOwnerEmail,
+          },
+        });
+        if (error) throw error;
+        setMsg(
+          "Listo. Abre el correo que te enviamos y da clic en el enlace para entrar. Puedes cerrar esta pestaña.",
+        );
+      } else if (mode === "in") {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
         navigate({ to: "/admin", replace: true });
       } else {
         if (email.toLowerCase().trim() !== "jptproducts1946@gmail.com") {
-          throw new Error("Acceso denegado: Este panel es privado y solo admite el correo del administrador.");
+          throw new Error(
+            "Acceso denegado: Este panel es privado y solo admite el correo del administrador.",
+          );
         }
-        
+
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
@@ -82,10 +98,12 @@ function AuthPage() {
           ← JTP
         </Link>
         <h1 className="mt-4 text-2xl font-black tracking-tight">
-          {mode === "in" ? "Entrar al panel" : "Crear cuenta de administración"}
+          {mode === "up" ? "Crear cuenta de administración" : "Entrar al panel"}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Gestiona catálogo, pedidos, cotizaciones, mensajes y reportes.
+          {mode === "link"
+            ? "Sin contraseña: escribe tu correo y te enviamos un enlace para entrar. Tu sesión queda abierta en este navegador."
+            : "Gestiona catálogo, pedidos, cotizaciones, mensajes y reportes."}
         </p>
 
         <form onSubmit={submit} className="mt-6 grid gap-3">
@@ -109,26 +127,30 @@ function AuthPage() {
             aria-label="Correo"
             className="rounded-2xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-amber"
           />
-          <input
-            type={showPassword ? "text" : "password"}
-            required
-            minLength={6}
-            autoComplete={mode === "in" ? "current-password" : "new-password"}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Contraseña"
-            aria-label="Contraseña"
-            className="rounded-2xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-amber"
-          />
-          <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={showPassword}
-              onChange={() => setShowPassword((v) => !v)}
-              className="h-3.5 w-3.5"
-            />
-            Mostrar contraseña
-          </label>
+          {mode !== "link" && (
+            <>
+              <input
+                type={showPassword ? "text" : "password"}
+                required
+                minLength={6}
+                autoComplete={mode === "in" ? "current-password" : "new-password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Contraseña"
+                aria-label="Contraseña"
+                className="rounded-2xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-amber"
+              />
+              <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={showPassword}
+                  onChange={() => setShowPassword((v) => !v)}
+                  className="h-3.5 w-3.5"
+                />
+                Mostrar contraseña
+              </label>
+            </>
+          )}
           {err && <p className="text-xs font-semibold text-rose-600">{err}</p>}
           {msg && <p className="text-xs font-semibold text-emerald-600">{msg}</p>}
           <button
@@ -136,13 +158,22 @@ function AuthPage() {
             disabled={busy}
             className="mt-1 rounded-2xl bg-gradient-warm py-3.5 text-sm font-bold text-rose-foreground shadow-soft transition-transform hover:scale-[1.01] disabled:opacity-60"
           >
-            {busy ? "Un momento…" : mode === "in" ? "Iniciar sesión" : "Crear cuenta"}
+            {busy
+              ? "Un momento…"
+              : mode === "link"
+                ? "Enviarme el enlace para entrar"
+                : mode === "in"
+                  ? "Iniciar sesión"
+                  : "Crear cuenta"}
           </button>
           {mode === "in" && (
             <button
               type="button"
               onClick={async () => {
-                if (!email) { setErr("Ingresa tu correo primero."); return; }
+                if (!email) {
+                  setErr("Ingresa tu correo primero.");
+                  return;
+                }
                 const { error } = await supabase.auth.resetPasswordForEmail(email, {
                   redirectTo: `${window.location.origin}/auth`,
                 });
@@ -156,18 +187,30 @@ function AuthPage() {
           )}
         </form>
 
-        <button
-          onClick={() => {
-            setMode(mode === "in" ? "up" : "in");
-            setErr(null);
-            setMsg(null);
-          }}
-          className="mt-4 w-full text-xs font-semibold text-muted-foreground underline"
-        >
-          {mode === "in" ? "No tengo cuenta todavía" : "Ya tengo cuenta"}
-        </button>
+        <div className="mt-4 grid gap-2">
+          {(["link", "in", "up"] as const)
+            .filter((m) => m !== mode)
+            .map((m) => (
+              <button
+                key={m}
+                onClick={() => {
+                  setMode(m);
+                  setErr(null);
+                  setMsg(null);
+                }}
+                className="w-full text-xs font-semibold text-muted-foreground underline"
+              >
+                {m === "link"
+                  ? "Entrar sin contraseña (enlace al correo)"
+                  : m === "in"
+                    ? "Entrar con contraseña"
+                    : "Crear cuenta con contraseña"}
+              </button>
+            ))}
+        </div>
         <p className="mt-4 text-[11px] leading-relaxed text-muted-foreground text-center">
-          Panel exclusivo para administración de JTP.<br/>
+          Panel exclusivo para administración de JTP.
+          <br />
           Solo el correo autorizado puede registrarse.
         </p>
       </div>
